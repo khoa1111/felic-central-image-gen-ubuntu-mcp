@@ -1,0 +1,7 @@
+# Existing accepted staging worker base; build-only tests, no host mounts.
+FROM felic-ai-phase5a-staging-worker:latest
+WORKDIR /phase5f-verify
+COPY --chmod=755 . /phase5f-verify/
+USER node
+RUN ["node","--test","phase5f/test/flow.test.mjs","phase5f/test/http.test.mjs"]
+CMD ["node","--test","phase5f/test/flow.test.mjs","phase5f/test/http.test.mjs"]

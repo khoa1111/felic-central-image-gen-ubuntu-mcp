@@ -2,6 +2,10 @@
 
 **Phase 5B.2B guard-only metadata preparation acceptance PASS (27 Dec 2026 ICT) based on the host operator terminal screenshot. Phase 4 and Phase 5B.1 acceptance retained. No provider API calls or credentials mounted in guard tests. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
+## Phase 5F.1 — three-provider queue and Flow bridge (offline PASS)
+
+[Flow bridge preview](docs/PHASE5F_FLOW_BRIDGE_PREVIEW.md): Flow, Gemini and OpenAI share one atomic local ledger with isolated OAuth audiences; USD and Flow local tickets are distinct. 124 local automated tests PASS, 10/10 actual Ubuntu build tests PASS. Flow bridge contract validated using synthetic results; actual Flow local service transport, credentials and NAS read-only mount not yet wired. Existing Flow MCP unchanged; no new paid calls or cutover.
+
 ## Phase 5E — native-size shared queue preview (offline PASS)
 
 [Real Phase 5D acceptance](docs/PHASE5D_ACCEPTANCE.md): 2/2 real native originals, direct NAS full decode + SHA-256 PASS. [Phase 5E native preview](docs/PHASE5E_NATIVE_PREVIEW.md): 114 local automated tests PASS, 10/10 actual Ubuntu build tests PASS; strict native contract, synthetic raster decoding, exclusive original writes and persistent conditional usage estimates in shared-budget queue. No additional paid call or production cutover; real queue dispatcher, wider model/reference scope and production deployment remain gated.

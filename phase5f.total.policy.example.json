@@ -1,0 +1,6 @@
+{
+  "approved_for_live": false,
+  "daily_max_jobs": 8,
+  "daily_max_reservation_milli": 2500,
+  "daily_max_flow_local_tickets": 4
+}
