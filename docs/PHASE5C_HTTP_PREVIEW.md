@@ -1,0 +1,40 @@
+# Phase 5C — shared budget HTTP preview and pricing
+
+27 Dec 2026 ICT. [Authenticated metadata acceptance](PHASE5B2B_METADATA_ACCEPTANCE.md) PASS. Continue offline upgrades under previously approved continuous scope. No production cutover, generation, upload, paid provider call, new persistent container, NAS mount, public exposure or change to existing services in this checkpoint.
+
+## Reviewed public Standard rate catalogue
+
+Source: [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation#cost-and-latency), [OpenAI API pricing](https://developers.openai.com/api/docs/pricing), [2.5 Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst), [2.5 Flare](https://developers.openai.com/api/docs/models/gpt-image-2.5-flare), [Google Gemini Nano Banana 3 pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-3). Reviewed 27 Dec 2026. The synchronous Image API uses Standard, not Batch rates. No assumed discounts/cached tokens.
+
+| Model family | Text input USD / 1M | Image input USD / 1M | Image output USD / 1M | Text/thinking output USD / 1M |
+|---|---:|---:|---:|---:|
+| All four GPT Image 2.5/2.6 variants | 5.00 | 8.00 | 30.00 | Not separately billed for direct Image API |
+| Gemini Nano Banana 3 | 1.50 | 1.50 | 30.00 | 7.50 |
+
+Gemini public output-only estimates are 0.0336 USD (1K), 0.0504 USD (2K), 0.113 USD (4K). Existing Gemini reservation rounding 0.034/0.051/0.114 is conservative for output only. Actual inputs, text/thinking, account-specific surcharges, tax, extra outputs and grounding may incur more. Reference file upload cost/entitlement is **not verified** for these accounts, so the initial paid canary should use no references or upload. 8K remains disabled. Check published rates freshly before paid canary; never present as final metered charge, authorized spending or a hard upstream cap.
+
+New read-only MCP tool `estimate_published_cost` requires explicit bounded token forecasts and the approved model/size scope. It calculates public rates with integer nano-USD arithmetic and rounds the estimate up to milli-USD. It does not make a quote, network request, grant authorization or deduct a budget; it deliberately reports account price and generation entitlement unverified. OpenAI output token forecast must be supplied, not guessed from quality or resolution. Gemini includes a single estimated output image plus explicit text/image input and thinking/text forecasts. Local reservation and actual provider billing are different.
+
+## Implemented
+
+- New loopback-only `phase5c/server.mjs` runs two gateway processes and one combined worker on isolated local ports in test processes only; distinct OAuth origin and credentials per provider. OAuth authorization codes isolated in provider-specific tables, only two exact legacy SQL statements allowed, no legacy generation route. Never make public or attach tunnel; current preview is loopback **inside one host/network namespace**, not the production Compose topology.
+- Actual aggregate quota enforced in queue transaction, not separate precheck. Authenticated HTTP tools exercise same queue, rate forecast, fixture generation and direct original file path. Originals are only synthetic 2x2; no native output verification.
+- Single worker holds Linux `flock` over a private file descriptor for whole ledger before recovery or server starts. Lock remains while FD open, kernel releases it on kill; duplicate worker fails even with different ports. No lock deletion/lease timeout guess. Direct queue factory remains test-only; deployed server path enforces ownership. Do not put SQLite on NAS/SMB.
+- Actual process SIGKILL/restart test retains previous original checksums/reservations. Deterministically seeded claimed job becomes outcome_unknown and is not replayed; queued job resumes. This is simulated interrupted provider state, not a live provider failure. SQLite backup opened read-only and integrity checked in quarantine; never automatically restore an older snapshot into an active ledger or replay jobs. Full data/asset backup and reconciliation policy still needed before production.
+- Fixed reproducible shared output-directory race: two simultaneous saves could create the first project directory between inherited realpath and lstat checks, causing a safe but spurious outcome_unknown. New preview-only storage adapter serializes local writes/initialization per common output root, keeps original strict directory and symlink checks and lets both fixture provider calls overlap. External directory modification is not supported. A 40-project stress test exercises concurrent saves and manifest writes. Prior accepted production/storage code untouched.
+
+## Test and Ubuntu evidence
+
+79 automated tests PASS: 65 prior runtime/production/connectivity/metadata/recovery, 4 owner-local credential tests, 10 combined HTTP/queue/pricing/storage tests. Static topology and host-scope tests PASS. 30 fresh repetitions of all four combined queue tests (120 additional executions) PASS after storage race fix.
+
+Actual Ubuntu Felic Server MCP test image, no host binds, keys, published ports, provider network or long-running service:
+- Initial build `fa9e2a99cafb4e9bb5223cb5f5523edf` failed because Node 24 requires explicit test filenames, not a bare directory as argv. R1 `4a1b15c6c87656761bf4d9b65aab55b1` fixed test invocation, 9/9 PASS, but a separate regression exposed the output race. Fixture-only diagnostic reproduced the exact error. R1 is historical, not the accepted release.
+- R2 build `11ee103183ff0947aa2936b873f4fe1a` **10/10 PASS**, nonroot, broker build RUN network disabled, loopback HTTP within test process. Image `felic-mcp-phase5c-http-check-r2-0e0f43852344d9ba:latest`, ID `sha256:828e3bd2958bf6794f1380052f687faed6ce10d766f26bf07f9f628db498520b`. Base digest `sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202`.
+- Rebuild using `phase5c/Dockerfile.http-verify` with explicit source-only context: `phase5c/*.mjs`, `phase5c/test/*.mjs`, `phase5a.policy.example.json`, `phase5c.total.policy.example.json`, `production/{catalog,local-storage,wire,fixture-wire}.mjs`, `runtime/{mock-provider,storage}.mjs`, `runtime/adapters/{openai,gemini}.mjs`. No full checkout, credentials, real data, NAS or secrets in build context. Prior `Dockerfile.verify` is historical for previous commit.
+- Read-only server check during this checkpoint: both existing stacks up, Redis healthy, Cloudflared running, PostgreSQL systemd `postgresql@16-main.service` active/running. Exact identities/listener baseline independently established for previous owner metadata probes only, not for build-time Docker tests.
+
+## Remaining production gates
+
+1. Build reviewed scoped paid canary transport (exact allowed image endpoints, no upload or fallback, pinned TLS/egress firewall, nonroot file-only credential mounts, one attempt each, bounded response/deadline, sanitized output). Prior metadata probe is GET-only and must not be repurposed. Neither current fixture preview nor any existing accepted stack can activate paid calls.
+2. Recommended initial canary: one Gemini 4K 1:1 synthetic simple sphere, one OpenAI GPT-Image-2.6 Flare 3840x2160 high quality sphere. Proposed reservations Gemini USD 0.25, OpenAI USD 1.00, aggregate USD 1.25. **Not yet approved or executed; not a guaranteed hard cap**. Actual account tier/pricing, token forecast, eligible credentials and hard billing limitations require review. If approved, stop after any uncertain result; no upload, references, edit or retry. No actual paid release before explicit bounded approval.
+3. Dedicated production Compose and NAS mount acceptance, exact native dimensions and hash, per-job cost reconciliation, complete backup/restore/recovery procedure, reference editing/upload separate scoped testing, production domain OAuth HTTPS validation. Cutover only after accepted new service and independent rollback readiness; old Cloudflare connectors unchanged until scope approved.

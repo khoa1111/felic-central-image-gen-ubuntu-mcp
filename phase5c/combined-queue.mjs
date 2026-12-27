@@ -3,9 +3,10 @@
 import { randomUUID,createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { LocalProductionStorage } from '../production/local-storage.mjs';
+import { CombinedPreviewStorage } from './storage-serial.mjs';
 import { makeProviderWire,ProviderFailure } from '../production/wire.mjs';
 import { fixtureDispatch } from '../production/fixture-wire.mjs';
+import { estimatePublishedCost,PUBLIC_RATE_VERSION } from './pricing.mjs';
 import { OPENAI_MODELS,GEMINI_MODEL,RATIOS,RESOLUTIONS,ID,MAX_REFERENCE_BYTES,MAX_TOTAL_REFERENCE_BYTES,requireIt,objectKeys,now,day,parsePolicy,validateParams } from '../production/catalog.mjs';
 
 const TTL=47*3600;
@@ -13,6 +14,7 @@ const safeId=x=>typeof x==='string'&&ID.test(x);
 const fields=(args,keys)=>objectKeys(args,keys);
 const base={simulated:true,paid_enabled:false,mode:'combined-budget-preview',transport:'offline-fixture'};
 const schema=`
+CREATE TABLE IF NOT EXISTS p5_oauth_codes(hash TEXT PRIMARY KEY, challenge TEXT NOT NULL, client TEXT NOT NULL, redirect TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS p5_quotes(id TEXT PRIMARY KEY, project TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, policy TEXT NOT NULL, reservation INTEGER NOT NULL, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS p5_batches(id TEXT PRIMARY KEY, quote_id TEXT NOT NULL UNIQUE REFERENCES p5_quotes(id),project TEXT NOT NULL,admitted_day TEXT NOT NULL,reservation INTEGER NOT NULL,created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS p5_jobs(id TEXT PRIMARY KEY,batch_id TEXT NOT NULL REFERENCES p5_batches(id),seq INTEGER NOT NULL,body TEXT NOT NULL,reservation INTEGER NOT NULL,admitted_day TEXT NOT NULL,dispatch_day TEXT,status TEXT NOT NULL,created INTEGER NOT NULL,started INTEGER,finished INTEGER,provider_request_id TEXT,error TEXT);
@@ -31,7 +33,8 @@ function toolSet(provider){
  const byBatch={batch_request_id:id};
  return [
   tool('status','Read actual Phase 5C offline combined budget preview status. No real provider keys or network.'),
-  tool('list_models','Read documented model catalog, not account entitlement or live prices.'),
+  tool('list_models','Read documented model catalog, not generation entitlement or account prices.'),
+  tool('estimate_published_cost','Forecast-only public Standard price; no quote, provider call or payment authorization.',{provider:{type:'string',const:provider},model:{type:'string',enum:provider==='gemini'?[GEMINI_MODEL]:OPENAI_MODELS},text_input_tokens:{type:'integer',minimum:0},image_input_tokens:{type:'integer',minimum:0},...(provider==='gemini'?{resolution:{type:'string',enum:RESOLUTIONS},text_and_thinking_output_tokens:{type:'integer',minimum:0}}:{image_output_tokens:{type:'integer',minimum:1}})},['provider','model','text_input_tokens','image_input_tokens',...(provider==='gemini'?['resolution','text_and_thinking_output_tokens']:['image_output_tokens'])],true),
   tool('list_projects','List administrator-registered project IDs.'),
   tool('list_project_assets','List bounded local reference directory metadata.',{project_id:project,subdir:str},['project_id']),
   tool('stage_nas_references','Create local content-addressed reference snapshots; no upstream uploads.',{project_id:project,paths:{type:'array',items:str,minItems:1,maxItems:4}},['project_id','paths'],false),
@@ -56,7 +59,7 @@ export async function createCombinedPreviewQueue({provider,dataRoot,outputRoot,h
  const policyVersion=policyHash({mode:'combined-budget-preview',policies,total});
 
  const ts=()=>clock.now(),date=()=>clock.day();
- const storage=new LocalProductionStorage({dataRoot:join(dataRoot,provider),outputRoot,hostOutputRoot,referencesRoot,provider,projects});await storage.init();
+ const storage=new CombinedPreviewStorage({dataRoot:join(dataRoot,provider),outputRoot,hostOutputRoot,referencesRoot,provider,projects});await storage.init();
  // One SQLite file on local SSD, WAL, FULL synchronous. A writer lock covers
  // per-provider and aggregate counters, quote consumption, batch and claim.
  // Known provider names only; SQL rewriting applies to static table names,
@@ -72,7 +75,17 @@ export async function createCombinedPreviewQueue({provider,dataRoot,outputRoot,h
    shared.exec('COMMIT');
  }catch(e){try{shared.exec('ROLLBACK');}catch{}shared.close();throw e;}
  const db={prepare:sql=>shared.prepare(prefix(sql,provider)),exec:sql=>shared.exec(prefix(sql,provider))};
- const DB={db,close:()=>shared.close()};
+ // OAuth adapter exposes only the two exact authorization-code statements
+ // (not any legacy generation tables, legacy tools, or provider credentials).
+ const DB={db,close:()=>shared.close(),prepare(sql){
+   const statements={
+     'INSERT INTO codes VALUES (?,?,?,?,?)':'INSERT INTO p5_oauth_codes VALUES (?,?,?,?,?)',
+     'DELETE FROM codes WHERE hash=? AND challenge=? AND client=? AND redirect=? AND expires>? RETURNING hash':'DELETE FROM p5_oauth_codes WHERE hash=? AND challenge=? AND client=? AND redirect=? AND expires>? RETURNING hash'
+   };
+   requireIt(Object.hasOwn(statements,sql),'legacy OAuth SQL refused');
+   const statement=db.prepare(statements[sql]);
+   return {bind(...args){return {async run(){const r=statement.run(...args);return {success:true,meta:{changes:r.changes}};},async first(){return statement.get(...args)??null;}};}};
+ }};
  const globalId=(type,id)=>{requireIt(['jobs','batches'].includes(type),'invalid ID scope');return ['gemini','openai'].some(p=>shared.prepare('SELECT id FROM p5c_'+p+'_'+type+' WHERE id=?').get(id));};
 
  if(recover)db.prepare("UPDATE p5_jobs SET status='outcome_unknown',error='interrupted_after_claim',finished=? WHERE status='running'").run(ts());
@@ -188,7 +201,8 @@ export async function createCombinedPreviewQueue({provider,dataRoot,outputRoot,h
  const byBatch=a=>{fields(a,['batch_request_id']);return a.batch_request_id;};
  async function call(name,a={}){
    switch(name){
-    case 'status':fields(a,[]);return {...base,provider,api_key_configured:false,production_network_enabled:false,live_transport_released:false,policy_version:policy.version,price_verified:false,daily_max_jobs:policy.maxJobs,daily_max_reservation_usd:policy.daily/1000,combined_daily_max_jobs:total.jobs,combined_daily_max_reservation_usd:total.milli/1000,combined_admitted_today:globalStats('admitted_day',date()),combined_dispatched_today:globalStats('dispatch_day',date()),admitted_today:{jobs:stats('admitted_day',date()).n,reservation_usd:stats('admitted_day',date()).m/1000},dispatched_today:{jobs:stats('dispatch_day',date()).n,reservation_usd:stats('dispatch_day',date()).m/1000}};
+    case 'status':fields(a,[]);return {...base,provider,api_key_configured:false,production_network_enabled:false,live_transport_released:false,policy_version:policy.version,price_verified:false,public_rate_version:PUBLIC_RATE_VERSION,daily_max_jobs:policy.maxJobs,daily_max_reservation_usd:policy.daily/1000,combined_daily_max_jobs:total.jobs,combined_daily_max_reservation_usd:total.milli/1000,combined_admitted_today:globalStats('admitted_day',date()),combined_dispatched_today:globalStats('dispatch_day',date()),admitted_today:{jobs:stats('admitted_day',date()).n,reservation_usd:stats('admitted_day',date()).m/1000},dispatched_today:{jobs:stats('dispatch_day',date()).n,reservation_usd:stats('dispatch_day',date()).m/1000}};
+    case 'estimate_published_cost':requireIt(a.provider===provider,'cross-provider price request refused');return estimatePublishedCost(a);
     case 'list_models':fields(a,[]);return {...base,provider,account_access_verified:false,price_verified:false,models:provider==='openai'?OPENAI_MODELS:[GEMINI_MODEL],...(provider==='openai'?{max_edge:3840,max_pixels:8294400,quality:['low','medium','high','xhigh','max']}:{resolutions:RESOLUTIONS,aspect_ratios:RATIOS,max_references:14})};
     case 'list_projects':fields(a,[]);return {projects:[...storage.projects.keys()]};
     case 'list_project_assets':fields(a,['project_id','subdir']);return {project_id:a.project_id,...await storage.list(a.project_id,a.subdir??'')};
