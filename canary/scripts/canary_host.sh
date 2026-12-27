@@ -6,7 +6,10 @@ umask 077
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 root="$PWD"
 die(){ printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
-[[ $# == 2 && "$1" == --run-once && "$2" == --approve-reservation-1250-milli ]] || die 'Usage: --run-once --approve-reservation-1250-milli (local reservation, not hard provider billing cap).'
+resume=false
+if [[ $# == 2 && "$1" == --run-once && "$2" == --approve-reservation-1250-milli ]]; then :
+elif [[ $# == 3 && "$1" == --resume-setup && "$2" == run.w2EaxF0E && "$3" == --approve-reservation-1250-milli ]]; then resume=true
+else die 'Usage: --run-once --approve-reservation-1250-milli OR --resume-setup run.w2EaxF0E --approve-reservation-1250-milli (local reservation, not hard provider billing cap).'; fi
 [[ "$(hostname -s)" == felicstudio && "$(id -u)" != 0 && "$(id -g)" != 0 ]] || die 'Run as normal owner on audited felicstudio.'
 app_parent=/SSD-02/Felic-AI-Production
 app="$app_parent/phase5d-canary"
@@ -18,7 +21,7 @@ container=felic-ai-phase5d-canary-once
 decoder=felic-ai-phase5d-canary-decode
 tag=felic-ai-phase5d-canary:one-shot
 uid=$(id -u); gid=$(id -g)
-for c in docker python3 sha256sum findmnt ss realpath df awk grep sort cmp tee mktemp readlink stat base64; do command -v "$c" >/dev/null || die "Missing $c"; done
+for c in docker python3 sha256sum findmnt ss realpath df awk grep sort cmp tee mktemp readlink stat base64 find chmod; do command -v "$c" >/dev/null || die "Missing $c"; done
 sha256sum -c CHECKPOINT_SHA256SUMS.txt >/dev/null || die 'Repository checksum mismatch.'
 # Exact existing read-only health and disk/network checks. No metadata request.
 bash metadata/scripts/metadata_host.sh --preflight
@@ -33,13 +36,34 @@ done
 decode_id=$("${d[@]}" inspect -f '{{.Image}}' felic-ai-worker-phase5a-staging)
 [[ "$decode_id" =~ ^sha256:[a-f0-9]{64}$ && "$("${d[@]}" image inspect -f '{{.Id}}' "$decode_id")" == "$decode_id" ]] || die 'Accepted ImageMagick image unavailable.'
 for path in "$app_parent" "$nas_parent"; do [[ -d "$path" && "$(realpath "$path")" == "$path" ]] || die 'Existing parent missing/redirected.'; done
-for path in "$app" "$out"; do [[ ! -e "$path" && ! -L "$path" && "$(realpath -m "$path")" == "$path" ]] || die 'Canary path exists; review, do not rerun.'; done
+if [[ "$resume" == false ]]; then
+ for path in "$app" "$out"; do [[ ! -e "$path" && ! -L "$path" && "$(realpath -m "$path")" == "$path" ]] || die 'Canary path exists; review, do not rerun.'; done
+fi
 for name in "$container" "$decoder"; do
   if "${d[@]}" container inspect "$name" >/dev/null 2>&1; then die 'Existing canary container name; no intervention.'; fi
 done
 if "${d[@]}" network inspect "$network" >/dev/null 2>&1; then die 'Canary network exists; review.'; fi
 if "${d[@]}" image inspect "$tag" >/dev/null 2>&1; then die 'Canary image tag exists; review.'; fi
-newdir(){ local p="$1"; [[ ! -e "$p" && ! -L "$p" && "$(realpath -m "$p")" == "$p" ]] || die 'Directory exists/redirected.'; if [[ -w "$(dirname "$p")" ]]; then mkdir -m 0700 -- "$p"; else sudo mkdir -m 0700 -- "$p"; sudo chown "$uid:$gid" -- "$p"; fi; [[ -O "$p" && "$(realpath "$p")" == "$p" && "$(stat -c %a "$p")" == 700 ]] || die 'Private directory could not be verified.'; }
+# GNU mkdir may inherit SGID from the shared NAS parent even with -m 0700.
+# Clear only the just-created directory's special bits, never an ancestor.
+private_mode(){
+ local p="$1" mode
+ [[ -d "$p" && ! -L "$p" && -O "$p" && "$(realpath "$p")" == "$p" ]] || die "Directory ownership/path invalid: $p"
+ mode=$(stat -c %a -- "$p")
+ case "$mode" in
+  700) ;;
+  2700) chmod 00700 -- "$p";;
+  *) die "Unexpected directory mode $mode: $p";;
+ esac
+ [[ "$(stat -c %a -- "$p")" == 700 ]] || die "Private directory could not be verified: $p"
+}
+newdir(){
+ local p="$1"
+ [[ ! -e "$p" && ! -L "$p" && "$(realpath -m "$p")" == "$p" ]] || die "Directory exists/redirected: $p"
+ if [[ -w "$(dirname "$p")" ]]; then mkdir -m 0700 -- "$p"; else sudo mkdir -m 0700 -- "$p"; sudo chown "$uid:$gid" -- "$p"; fi
+ private_mode "$p"
+}
+
 snapshot(){ local ids; ids=$("${d[@]}" ps -aq); if [[ -n "$ids" ]]; then "${d[@]}" inspect -f '{{.Id}} {{.Name}} {{.State.Status}} {{.State.StartedAt}}' $ids | LC_ALL=C sort; fi; }
 listeners(){ ss -H -lnt | awk '$4 ~ /:(6379|5432|8787|18781|18782|18881|18882)$/ {print $4}' | LC_ALL=C sort; }
 report=''; network_id=''
@@ -60,11 +84,28 @@ finish(){
  exit "$rc"
 }
 # A one-time root is itself a persistent operation marker even if setup fails.
-newdir "$app";newdir "$app/reports"
+if [[ "$resume" == true ]]; then
+ # Exact original setup-only state, no extra files/dirs or prior recovery.
+ python3 -I canary/scripts/verify_setup_recovery.py
+ # Atomic, persistent single-use marker. A competing/repeated recovery stops.
+ newdir "$app/recovery-r1"
+else
+ newdir "$app";newdir "$app/reports"
+fi
 report=$(mktemp -d "$app/reports/run.XXXXXXXX")
 snapshot > "$report/containers.before.txt";listeners > "$report/listeners.before.txt"
 trap finish EXIT
-newdir "$out";newdir "$out/gemini";newdir "$out/openai";newdir "$app/decoder-fixture"
+if [[ "$resume" == true ]]; then
+ # Recheck the only preexisting output directory before its narrow repair.
+ [[ -d "$out" && ! -L "$out" && -O "$out" && "$(realpath "$out")" == "$out" ]] || die 'Recovery output directory is not owner-owned/canonical.'
+ remaining=$(find "$out" -mindepth 1 -maxdepth 1 -print -quit) || die 'Cannot inspect recovery output.'
+ [[ -z "$remaining" ]] || die 'Recovery output is not empty.'
+ private_mode "$out"
+ printf 'Setup-only R1 recovery accepted; original report preserved. Output mode verified 0700.\n'
+else
+ newdir "$out"
+fi
+newdir "$out/gemini";newdir "$out/openai";newdir "$app/decoder-fixture"
 # Source-only build context, never includes NAS or credential files.
 ctx=$(mktemp -d "$app/build.XXXXXXXX")
 mkdir -p "$ctx/canary/test" "$ctx/runtime"

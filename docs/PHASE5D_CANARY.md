@@ -9,7 +9,9 @@
 
 Identical simple text-only subject and no client media. OpenAI low complexity chosen to minimize unnecessary planning, not to reduce specified image quality. Gemini retains the previously used Felic generateContent request shape, default single candidate, no tools/grounding. One requested image per provider; if more than one final image returned, fail closed and retain diagnostics, never resubmit. Actual charges depend on provider-account billing and output/inputs; usage counters if available are reported, never misrepresented as reconciled charges. Public rate review is in [Phase 5C](PHASE5C_HTTP_PREVIEW.md); [OpenAI size/quality guide](https://developers.openai.com/api/docs/guides/image-generation), [Google image generation dimensions](https://ai.google.dev/gemini-api/docs/image-generation#aspect-ratios-and-image-size). No automatic fallback to any other model or lower resolution.
 
-## Ready for owner-local execution (not executed yet)
+## Original owner-local execution plan (historical; first run blocked)
+
+**The original command below must not be rerun for the partial installation.** See [the exact one-time R1 recovery](PHASE5D_RECOVERY_R1.md).
 
 The authorized owner must run the following single command from the Ubuntu terminal because Server MCP has no approved arbitrary host command, credential or NAS bind-mount capability. Do not broaden broker privileges, send keys to ChatGPT, copy them to a new shared location, or use the old Cloudflare provider credentials. Mount the same fresh key of just the selected provider from accepted metadata key directories, read-only after guard test. The key may have insufficient generation permission or account tier; a rejection is terminal, not an invitation to retry. The metadata-only image itself remains GET-only.
 
