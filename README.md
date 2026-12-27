@@ -1,12 +1,22 @@
 # Felic Central Image Gen — Ubuntu MCP
 
-**Phase 5A offline production-staging code prepared and tested (27 Dec 2026 ICT). Phase 4 Ubuntu mock acceptance PASS based on host operator terminal report. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+**Phase 5B.1 isolated staging installer prepared and locally tested (27 Dec 2026 ICT); Ubuntu host deployment/acceptance pending. Phase 4 mock acceptance PASS based on host operator terminal report. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
-## Phase 5A — production-shaped staging (not deployed)
+## Phase 5B.1 — isolated Ubuntu staging (host acceptance pending)
 
-See [Phase 5A implementation and acceptance gates](docs/PHASE5A_REPORT.md). A separate `production/` runtime and `compose.phase5a.yaml` implement provider wire protocols (binary OpenAI edit references, Gemini Files API), local snapshots, immutable reservations, admission/dispatch guardrails and metadata-only MCP tools. The server is hard-locked to fixture dispatch; no environment variable can activate paid or real HTTPS operations. Do not deploy or attach provider credentials yet. Root `compose.yaml` and Phase 4 runtime remain unchanged.
+See [Phase 5B.1 deployment and recovery acceptance](docs/PHASE5B1_DEPLOYMENT.md). On the audited Ubuntu host, use the existing repository checkout:
 
-Run `npm run test:all` for both the 15 original mock and 15 new staging integration tests.
+```bash
+cd ~/felic-central-image-gen-ubuntu-mcp && git pull --ff-only && bash production/scripts/deploy_staging.sh --deploy
+```
+
+The approved one-time installer automatically preflights before changes, creates a separate offline Compose project on localhost 18881/18882 and new data/reference/output paths, then tests direct-to-disk persistence and staging-only worker restart. No real credentials or paid calls; Phase 4 and existing applications are untouched. Do not blindly rerun after a partial install. The exact acceptance harness passed in local Node processes, not Docker/NAS. Host operator report remains required.
+
+## Phase 5A — production-shaped staging code
+
+See [Phase 5A implementation and acceptance gates](docs/PHASE5A_REPORT.md). A separate `production/` runtime and `compose.phase5a.yaml` implement provider wire protocols (binary OpenAI edit references, Gemini Files API), local snapshots, immutable reservations, admission/dispatch guardrails and metadata-only MCP tools. The server is hard-locked to fixture dispatch; no environment variable can activate paid or real HTTPS operations. Deploy only the approved offline staging through the Phase 5B.1 installer; do not attach provider credentials. Root `compose.yaml` and Phase 4 runtime remain unchanged.
+
+Run `npm run test:all` for both the 15 original mock and 15 new staging integration tests. `python3 production/scripts/test_acceptance_local.py` checks the exact host HTTP/acceptance and deterministic restart fixture locally.
 
 ## Run offline tests
 

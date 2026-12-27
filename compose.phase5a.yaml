@@ -1,4 +1,4 @@
-# NOT DEPLOYED. Phase 5A staging template; live server/ports/mounts must be checked before deployment.
+# Phase 5B.1 staging template; deploy only via the scoped host installer.
 name: felic-ai-phase5a-staging
 x-common: &common
   build: {context: ., dockerfile: Dockerfile.phase5a}
@@ -33,7 +33,7 @@ services:
   worker:
     <<: *common
     container_name: felic-ai-worker-phase5a-staging
-    command: ["flock","-n","/data/worker.lock","node","production/server.mjs"]
+    command: ["flock","-F","-n","/data/worker.lock","node","production/server.mjs"]
     environment:
       <<: *env
       ROLE: worker
