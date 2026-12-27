@@ -1,0 +1,8 @@
+# Existing accepted staging worker image contains Node 24, flock and ImageMagick.
+# Build RUN is network-none via Felic Server MCP; all test paths temporary.
+FROM felic-ai-phase5a-staging-worker:latest
+WORKDIR /phase5e-verify
+COPY --chmod=755 . /phase5e-verify/
+USER node
+RUN ["node","--test","phase5e/test/native.test.mjs","phase5e/test/http.test.mjs"]
+CMD ["node","--test","phase5e/test/native.test.mjs","phase5e/test/http.test.mjs"]
