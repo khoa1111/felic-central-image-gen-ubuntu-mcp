@@ -1,0 +1,5 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY connectivity/*.mjs ./connectivity/
+USER node
+CMD ["node","connectivity/server.mjs"]

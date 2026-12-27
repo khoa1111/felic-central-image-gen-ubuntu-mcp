@@ -1,6 +1,6 @@
 # Phase 5B.2 — controlled real-provider connectivity plan
 
-**Proposed, pending separate approval.** Phase 5B.1 is accepted. Neither this document nor the existing approval authorizes a real generation or change to existing services.
+**Phase 5B.2A approved and offline implementation completed. 5B.2B is pending separate approval.** See [Phase 5B.2A report](PHASE5B2A_REPORT.md). Phase 5B.1 is accepted. Neither this document nor the existing approval authorizes a real generation or change to existing services.
 
 ## Objective
 
@@ -31,6 +31,6 @@ Review model IDs, documented prices, account controls and chosen budgets. Before
 - Any future host deployment uses its own one-time preflight and scoped rollback. Do not move staging data/quotes/cache into live environment.
 - Windows SMB/team-user permissions and actual provider image results remain later gates. No production connector or Cloudflare Worker cutover.
 
-## Approval requested
+## Historical approval scope (5B.2A completed)
 
-Approve **5B.2A only: design, implement and offline-test the secure dispatcher and credential-management approach, with no real keys, API calls, server changes, or paid operations**. Review the result before 5B.2B deployment or credentials.
+Approval was **5B.2A only: design, implement and offline-test the secure dispatcher and credential-management approach, with no real keys, API calls, server changes, or paid operations**. Review the result before 5B.2B deployment or credentials.

@@ -1,0 +1,74 @@
+# Offline architecture preview only — NOT approved for Ubuntu deployment.
+# No provider credential mount or external-dispatch network in this release.
+name: felic-ai-phase5b2a-connectivity
+x-common: &common
+  build: {context: ., dockerfile: Dockerfile.phase5b2a}
+  user: "${FELIC_CONNECT_UID:?dedicated nonroot uid required}:${FELIC_CONNECT_GID:?dedicated gid required}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: "no"
+  stop_grace_period: 30s
+  environment: &env
+    FELIC_CONNECT_MODE: connectivity-fixture
+    FELIC_PAID_ENABLED: "false"
+    FELIC_LIVE_NETWORK: "false"
+  mem_limit: 256m
+  cpus: 0.5
+services:
+  gemini:
+    <<: *common
+    container_name: felic-gemini-phase5b2a-connectivity
+    environment: {<<: *env, FELIC_CONNECT_ROLE: gemini}
+    networks: [diagnostic_ingress, admission]
+    ports: ["127.0.0.1:18981:8080"]
+  openai:
+    <<: *common
+    container_name: felic-openai-phase5b2a-connectivity
+    environment: {<<: *env, FELIC_CONNECT_ROLE: openai}
+    networks: [diagnostic_ingress, admission]
+    ports: ["127.0.0.1:18982:8080"]
+  worker:
+    <<: *common
+    container_name: felic-ai-worker-phase5b2a-connectivity
+    environment: {<<: *env, FELIC_CONNECT_ROLE: worker}
+    networks: [admission, dispatch]
+    volumes:
+      - type: bind
+        source: "${FELIC_CONNECT_OPERATOR_DIR:?fixture-only operator directory}"
+        target: /run/felic-operator
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_CONNECT_INTERNAL_DIR:?fixture-only internal token directory}"
+        target: /run/felic-internal
+        read_only: true
+        bind: {create_host_path: false}
+  dispatcher:
+    <<: *common
+    container_name: felic-ai-dispatcher-phase5b2a-connectivity
+    environment: {<<: *env, FELIC_CONNECT_ROLE: dispatcher}
+    networks: [dispatch]
+    volumes:
+      - type: bind
+        source: "${FELIC_CONNECT_INTERNAL_DIR:?fixture-only internal token directory}"
+        target: /run/felic-internal
+        read_only: true
+        bind: {create_host_path: false}
+networks:
+  diagnostic_ingress:
+    name: felic-ai-phase5b2a-connectivity_ingress
+    driver: bridge
+    internal: false
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+      com.docker.network.bridge.gateway_mode_ipv4: nat
+  admission:
+    name: felic-ai-phase5b2a-connectivity_admission
+    driver: bridge
+    internal: true
+  dispatch:
+    name: felic-ai-phase5b2a-connectivity_dispatch
+    driver: bridge
+    internal: true
