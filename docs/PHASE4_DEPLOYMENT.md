@@ -1,8 +1,8 @@
 # Phase 4 — isolated Ubuntu mock deployment
 
-**Updated 27 Dec 2026 ICT. Initial deployment reached the gateway port assertion but failed; recovery acceptance pending.** This is the approved mock-only stack, not a production cutover. Do not run this installer on any other host, and do not use production API credentials.
+**Updated 27 Dec 2026 ICT. Recovery and Ubuntu mock acceptance PASS.** The host operator reported both provider tests passed: see [Phase 4 acceptance report](PHASE4_ACCEPTANCE.md). This is the approved mock-only stack, not a production cutover. Do not run this installer on any other host, and do not use production API credentials.
 
-## Recover the partial installation (reported error: no public port 8080/tcp published)
+## Historical recovery procedure (completed on audited Ubuntu host)
 
 The initial setup placed both gateway containers only on the internal network, and Docker did not publish their requested host ports. The prior exit hook reported the existing container states/start times and Redis/PostgreSQL/8787 listener addresses unchanged. Full acceptance had not yet started.
 
@@ -65,6 +65,6 @@ Do not add `-v`, prune, restart Docker, stop shared services, or remove old depl
 
 - Local Node 24 test suite: 15/15 pass.
 - Host-side acceptance script against three separate local Node processes: both provider tests PASS, four synthetic images and two JPEG contact sheets saved and SHA-256 verified in temporary local directories.
-- Bash syntax, static Compose topology assertions, and synthetic Docker validation tests (valid topology accepted; old Engine and broad bind rejected) pass. The initial real-host deployment reported failed port publication and unchanged existing-container/listener baseline. Actual repaired Docker networking, host acceptance, NAS permissions and restart persistence remain unverified. Zero paid calls, no Cloudflare changes.
+- Bash syntax, static Compose topology assertions, and synthetic Docker validation tests (valid topology accepted; old Engine and broad bind rejected) pass. The initial real-host deployment reported failed port publication; subsequent repair and mock HTTP/NAS acceptance passed on the actual host, with existing-container/listener baseline unchanged. Full-sized native output, SMB client/team permissions and reboot/restart persistence remain unverified. Zero paid calls, no Cloudflare changes.
 
 Production provider transport, budget approval, native output validation, remote OAuth/TLS and tunnel setup, connector cutover and any migration of old production records require subsequent explicit approval.
