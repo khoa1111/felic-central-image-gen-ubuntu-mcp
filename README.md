@@ -2,6 +2,10 @@
 
 **Phase 5B.2B guard-only metadata preparation acceptance PASS (27 Dec 2026 ICT) based on the host operator terminal screenshot. Phase 4 and Phase 5B.1 acceptance retained. No provider API calls or credentials mounted in guard tests. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
+## Phase 5F.4 — browser-free owner-local OAuth recovery
+
+[Owner-local approval recovery](docs/PHASE5F4_OWNER_LOCAL_APPROVAL.md): R1 registration succeeded; Chrome CSP blocked the approved localhost redirect. New native loopback owner-key approval using the existing authenticated OAuth form and R1 client, no CSP or server change. Seven targeted fixture tests PASS; actual approval/refresh still pending. No new registration, restart, generation or cutover.
+
 ## Phase 5F.3 — owner-local Flow OAuth recovery (prepared; restart pending)
 
 [Controlled restart and OAuth recovery](docs/PHASE5F3_FLOW_OAUTH_RECOVERY.md): owner reported 14/14 Phase 5F.2 Ubuntu tests PASS and initial DCR 400. Actual source has two ChatGPT-only callback gates. Exact two-gate owner-dedicated registration/auth patch, one-shot permit, private source backup and stable-idle maintenance/one-service restart installer; **21 fixture tests PASS**. Actual restart/authorization/refresh not yet performed. Do not run initial Phase 5F.2 bootstrap again. No generation or cutover.
