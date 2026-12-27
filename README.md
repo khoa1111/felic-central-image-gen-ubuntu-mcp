@@ -1,14 +1,18 @@
 # Felic Central Image Gen — Ubuntu MCP
 
-**Phase 5B.1 isolated Ubuntu staging acceptance PASS (27 Dec 2026 ICT) based on host operator terminal report. Phase 4 mock acceptance retained. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+**Phase 5B.2B guard-only metadata preparation acceptance PASS (27 Dec 2026 ICT) based on the host operator terminal screenshot. Phase 4 and Phase 5B.1 acceptance retained. No provider API calls or credentials mounted in guard tests. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
-## Phase 5B.2B recovery R1 — guard-only diagnosis
+## Phase 5B.2B — guard-only acceptance PASS
 
-Initial host preparation stopped before OpenAI guard JSON; operator reported unchanged baseline and both accepted stack health PASS. The exact safe recovery and diagnostic command are in [Phase 5B.2B Recovery R1](docs/PHASE5B2B_RECOVERY_R1.md). Do not rerun initial installer. Reproduced build context source permission defect corrected; exact original error remains unconfirmed. R1 captures safe stderr and exit codes, preserves original image/report and rechecks exact failed state. 65 local tests PASS; host recovery pending, no provider key or API call.
+See [host guard acceptance](docs/PHASE5B2B_GUARD_ACCEPTANCE.md) and [next metadata/credential approval plan](docs/PHASE5B2B_METADATA_NEXT.md). R1 recovery passed on the actual Ubuntu host. Do not rerun preparation or recovery on accepted state. Actual provider credentials/metadata calls and paid generation remain gated.
 
-## Phase 5B.2B — guarded one-shot metadata release (initial host preparation incomplete)
+## Phase 5B.2B recovery R1 — historical guard-only diagnosis
 
-See [Phase 5B.2B report and owner-only procedure](docs/PHASE5B2B_REPORT.md). The new implementation prepares one temporary metadata probe per provider with own bridge/network namespace, pinned public IPv4 TCP/443 rule and capability drop before any key file read. No host port, no images, no credentials in this checkpoint. 55 automated tests pass. Felic Server MCP can read actual host status, but its configured broker does not permit Docker build/create/run or writes into production paths; actual host guard check pending. The new container-scoped NET_ADMIN bootstrap requires explicit owner approval before execution; metadata credential handoff and calls remain gated.
+Initial host preparation stopped before OpenAI guard JSON; operator reported unchanged baseline and both accepted stack health PASS. The exact safe recovery and diagnostic command are in [Phase 5B.2B Recovery R1](docs/PHASE5B2B_RECOVERY_R1.md). Do not rerun initial installer. Reproduced build context source permission defect corrected; exact original error remains unconfirmed. R1 captures safe stderr and exit codes, preserves original image/report and rechecks exact failed state. 65 local tests PASS; host recovery subsequently PASS, no provider key or API call.
+
+## Phase 5B.2B — historical guarded one-shot release
+
+See [Phase 5B.2B report and owner-only procedure](docs/PHASE5B2B_REPORT.md). The new implementation prepares one temporary metadata probe per provider with own bridge/network namespace, pinned public IPv4 TCP/443 rule and capability drop before any key file read. No host port, no images, no credentials in this checkpoint. 55 automated tests pass. Initial MCP broker was read-only for Docker; v2.1 now permits new isolated generated deployments without host mounts or secrets, not this owner-run probe. Host guard acceptance now PASS; metadata credential handoff and calls remain separately gated.
 
 ## Phase 5B.2A — secure connectivity offline checkpoint
 

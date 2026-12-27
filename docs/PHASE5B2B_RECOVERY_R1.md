@@ -1,6 +1,6 @@
 # Phase 5B.2B — guard-only diagnostic recovery R1
 
-**27 Dec 2026 ICT — initial owner-run guarded preparation incomplete. Diagnostic recovery code prepared and locally tested; actual recovery has not yet run.** Initial release: `b1f1a21af68588823f229bc967ab38827ebfd395`.
+**27 Dec 2026 ICT — initial preparation incomplete; subsequent R1 host recovery PASS per [guard acceptance](PHASE5B2B_GUARD_ACCEPTANCE.md). Historical procedure below; do not rerun.** Initial release: `b1f1a21af68588823f229bc967ab38827ebfd395`.
 
 ## Evidence of the original failure
 

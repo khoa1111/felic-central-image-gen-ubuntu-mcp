@@ -1,6 +1,6 @@
 # Phase 5B.2B — one-shot metadata connectivity release, host acceptance pending
 
-**27 Dec 2026 ICT — historical initial development checkpoint. Subsequent host preparation incomplete: see [Recovery R1](PHASE5B2B_RECOVERY_R1.md); do not rerun initial installer.** The owner approved Phase 5B.2B and use of Felic Server MCP. Phase 4, Phase 5B.1 and the Phase 5B.2A preview source are unchanged. No key was requested, read, copied, or provided by the coordinator. No image generation/edit/upload, provider metadata API request, Cloudflare/tunnel/connector change, or paid traffic.
+**27 Dec 2026 ICT — historical initial development checkpoint. Initial host preparation incomplete, subsequent [Recovery R1](PHASE5B2B_RECOVERY_R1.md) PASS per [guard acceptance](PHASE5B2B_GUARD_ACCEPTANCE.md); do not rerun either installer.** The owner approved Phase 5B.2B and use of Felic Server MCP. Phase 4, Phase 5B.1 and the Phase 5B.2A preview source are unchanged. No key was requested, read, copied, or provided by the coordinator. No image generation/edit/upload, provider metadata API request, Cloudflare/tunnel/connector change, or paid traffic.
 
 ## Actual Ubuntu read-only evidence via Felic Server MCP
 

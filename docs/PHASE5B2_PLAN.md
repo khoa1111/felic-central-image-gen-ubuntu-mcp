@@ -1,6 +1,6 @@
 # Phase 5B.2 — controlled real-provider connectivity plan
 
-**Phase 5B.2A approved and offline implementation completed. 5B.2B preparation approved and code prepared; owner approval of the revised one-shot namespace bootstrap and actual guard-only host acceptance remain pending.** See [Phase 5B.2B report](PHASE5B2B_REPORT.md). See [Phase 5B.2A report](PHASE5B2A_REPORT.md). Phase 5B.1 is accepted. Neither this document nor the existing approval authorizes a real generation or change to existing services.
+**Phase 5B.2A approved and offline implementation completed. 5B.2B preparation approved and code prepared; owner approved the revised one-shot namespace bootstrap and subsequent guard-only host acceptance PASS. Actual credential handoff/metadata call approval remains pending. See [acceptance](PHASE5B2B_GUARD_ACCEPTANCE.md).** See [Phase 5B.2B report](PHASE5B2B_REPORT.md). See [Phase 5B.2A report](PHASE5B2A_REPORT.md). Phase 5B.1 is accepted. Neither this document nor the existing approval authorizes a real generation or change to existing services.
 
 ## Objective
 
