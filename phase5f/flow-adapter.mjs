@@ -13,7 +13,7 @@ export const FLOW_WIDTH=3061,FLOW_HEIGHT=1312;
 const MAX_BYTES=48_000_000,MAX_POLL=60,WAIT_MS=5000;
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const safeId=id=>typeof id==='string'&&ID.test(id);
-export const remoteFlowId=id=>{requireIt(safeId(id),'invalid Flow request id');return 'felic-central-flow-v1-'+hash(Buffer.from(id));};
+export const remoteFlowId=id=>{requireIt(safeId(id),'invalid Flow request id');return 'felic-cf-v2-'+hash(Buffer.from(id));};
 const fileName=/^[A-Za-z0-9_-]{1,150}\.png$/;
 export function flowEnvelope(id,params){
  requireIt(safeId(id),'invalid Flow request id');

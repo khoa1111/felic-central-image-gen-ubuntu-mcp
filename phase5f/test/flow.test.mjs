@@ -21,7 +21,7 @@ async function setup({milli=1250,jobs=6,tickets=2}={}){
 }
 test('Flow request contract deterministic namespace, explicitly single native scope and no URL/credit guessing',()=>{
  const x=validateFlowItem(item('flow','contract')),q=flowEnvelope(x.id,x.params);
- assert.equal(q.request_id,remoteFlowId(x.id));assert.notEqual(q.request_id,x.id);assert.ok(q.request_id.length<=100);
+ assert.equal(q.request_id,remoteFlowId(x.id));assert.notEqual(q.request_id,x.id);assert.ok(q.request_id.length<=80);
  assert.deepEqual(q,{request_id:remoteFlowId(x.id),name:'central-native-2k',prompt:'fixture prompt',aspect:'21:9',upscale_4k:false});
  for(const e of [{approved_flow_local_tickets:0},{approved_flow_local_tickets:2},{approved_reservation_usd:0},{resolution:'4k'},{aspect_ratio:'1:1'},{upscale_4k:true},{model:'other'},{reference_ids:['test']},{file:'../x'},{url:'https://example.invalid'}])assert.throws(()=>validateFlowItem(item('flow','bad',e)));
  assert.equal(flowMeter().actual_flow_credits,null);assert.equal(flowMeter().actual_cost_usd,null);
