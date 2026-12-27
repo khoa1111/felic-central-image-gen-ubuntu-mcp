@@ -1,7 +1,12 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends iptables util-linux && rm -rf /var/lib/apt/lists/* && mkdir -p /run/felic-fw /run/felic-pin /run/felic-provider-secrets-placeholder
-COPY connectivity/*.mjs ./connectivity/
-COPY metadata/*.mjs ./metadata/
-COPY metadata/entrypoint.sh ./metadata/entrypoint.sh
+# Host build context is intentionally private (umask 077). Only public source
+# modules are copied, not keys or user files. Set image-internal read/traverse
+# permissions explicitly so the dropped UID can load modules after setpriv.
+COPY --chmod=644 connectivity/*.mjs ./connectivity/
+COPY --chmod=644 metadata/*.mjs ./metadata/
+COPY --chmod=755 metadata/entrypoint.sh ./metadata/entrypoint.sh
+RUN chmod 755 /app /app/connectivity /app/metadata && \
+    setpriv --reuid=1000 --regid=1000 --clear-groups sh -ec 'for f in /app/connectivity/*.mjs /app/metadata/*.mjs; do test -r "$f"; done; node --input-type=module -e "await import(\"./metadata/guard.mjs\"); await import(\"./metadata/probe.mjs\"); await import(\"./connectivity/secrets.mjs\"); console.log(\"Nonroot source permission/import gate PASS\");"'
 ENTRYPOINT ["/app/metadata/entrypoint.sh"]

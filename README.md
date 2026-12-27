@@ -2,7 +2,11 @@
 
 **Phase 5B.1 isolated Ubuntu staging acceptance PASS (27 Dec 2026 ICT) based on host operator terminal report. Phase 4 mock acceptance retained. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
-## Phase 5B.2B — guarded one-shot metadata release (host acceptance pending)
+## Phase 5B.2B recovery R1 — guard-only diagnosis
+
+Initial host preparation stopped before OpenAI guard JSON; operator reported unchanged baseline and both accepted stack health PASS. The exact safe recovery and diagnostic command are in [Phase 5B.2B Recovery R1](docs/PHASE5B2B_RECOVERY_R1.md). Do not rerun initial installer. Reproduced build context source permission defect corrected; exact original error remains unconfirmed. R1 captures safe stderr and exit codes, preserves original image/report and rechecks exact failed state. 65 local tests PASS; host recovery pending, no provider key or API call.
+
+## Phase 5B.2B — guarded one-shot metadata release (initial host preparation incomplete)
 
 See [Phase 5B.2B report and owner-only procedure](docs/PHASE5B2B_REPORT.md). The new implementation prepares one temporary metadata probe per provider with own bridge/network namespace, pinned public IPv4 TCP/443 rule and capability drop before any key file read. No host port, no images, no credentials in this checkpoint. 55 automated tests pass. Felic Server MCP can read actual host status, but its configured broker does not permit Docker build/create/run or writes into production paths; actual host guard check pending. The new container-scoped NET_ADMIN bootstrap requires explicit owner approval before execution; metadata credential handoff and calls remain gated.
 

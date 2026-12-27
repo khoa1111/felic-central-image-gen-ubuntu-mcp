@@ -10,10 +10,11 @@ die(){ printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
 app_parent=/SSD-02/Felic-AI-Production
 app="$app_parent/phase5b2b-metadata"
 image_tag=felic-ai-phase5b2b-metadata:guarded
+recovery_tag=felic-ai-phase5b2b-metadata:guarded-r1
 network=felic-ai-phase5b2b-metadata-egress
 container=felic-ai-phase5b2b-metadata-probe
 uid=$(id -u); gid=$(id -g)
-for c in docker python3 sha256sum findmnt ss realpath df awk grep sort sed cmp tee mktemp readlink stat; do command -v "$c" >/dev/null || die "Missing $c"; done
+for c in docker python3 sha256sum findmnt ss realpath df awk grep sort sed cmp tee mktemp readlink stat tail; do command -v "$c" >/dev/null || die "Missing $c"; done
 d=(docker --host unix:///var/run/docker.sock)
 if ! "${d[@]}" info >/dev/null 2>&1; then d=(sudo docker --host unix:///var/run/docker.sock); "${d[@]}" info >/dev/null || die 'No local Docker access.'; fi
 snapshot(){ local ids; ids=$("${d[@]}" ps -aq); if [[ -n "$ids" ]]; then "${d[@]}" inspect -f '{{.Id}} {{.Name}} {{.State.Status}} {{.State.StartedAt}}' $ids | LC_ALL=C sort; fi; }
@@ -89,7 +90,8 @@ finish(){
   fi
   if ((rc==0)); then
     if ((prepared)); then
-      printf '%s\n' "$image_id" > "$app/guard-image-id.txt" || rc=1
+      [[ -f "$report/tested-image-id.txt" && "$(cat "$report/tested-image-id.txt")" == "$image_id" ]] || rc=1
+      if ((rc==0)); then printf '%s\n' "$image_id" > "$app/guard-image-id.txt" || rc=1; fi
       if ((rc==0)); then printf '%s\n' "$report" > "$app/guard-report-path.txt" || rc=1; fi
       if ((rc==0)); then printf 'Phase 5B.2B guarded metadata preparation PASS (zero provider API requests; NO provider key mounted).\n'; fi
     elif [[ -n "$probed" ]]; then printf 'Metadata-only catalog probe PASS for %s; generation/price entitlement still unverified.\n' "$probed"; fi
@@ -107,7 +109,11 @@ new_network(){
   [[ "$("${d[@]}" network inspect -f '{{.Id}} {{.Driver}} {{.Internal}} {{.EnableIPv6}} {{index .Labels "com.felic.phase"}} {{len .Containers}}' "$network")" == "$network_id bridge false false phase5b2b 0" ]] || die 'Probe network identity invalid.'
 }
 run_one(){
-  local provider="$1" guard="$2" result="$3" pincfg hostns
+  local provider="$1" guard="$2" result="$3" pincfg hostns stderr rcfile
+  local -a pipe_rc
+  stderr="${result%.json}.stderr.txt"
+  rcfile="${result%.json}.exit-codes.txt"
+  [[ ! -e "$stderr" && ! -L "$stderr" && ! -e "$rcfile" && ! -L "$rcfile" ]] || die "Existing diagnostic file."
   pincfg=$(mktemp -d "$report/pin.$provider.XXXXXXXX")
   python3 -I "$root/metadata/scripts/resolve_pin.py" "$provider" "$pincfg/pin.json"
   # Pin contains only public IP, provider, timestamp. Root init and dropped UID
@@ -123,7 +129,7 @@ run_one(){
   # New one-shot container only. Scoped NET_ADMIN in its own namespace at
   # bootstrap; SETPCAP/SETUID/SETGID only to drop ALL caps and become normal UID.
   # No host networking/pid/privileged/Docker socket/etc. No provider key env.
-  "${d[@]}" run --rm --pull=never --network "$network" --name "$container" \
+  if "${d[@]}" run --rm --pull=never --network "$network" --name "$container" \
     --label com.felic.phase=phase5b2b --user 0:0 --read-only --memory 256m --cpus 0.5 \
     --tmpfs /run/felic-fw:rw,nosuid,nodev,noexec,size=1m,mode=0700 \
     --cap-drop ALL --cap-add NET_ADMIN --cap-add SETPCAP --cap-add SETUID --cap-add SETGID \
@@ -133,7 +139,18 @@ run_one(){
     -e FELIC_PAID_ENABLED=false -e FELIC_LIVE_NETWORK=metadata-only \
     -e "FELIC_METADATA_PROVIDER=$provider" -e "FELIC_GUARD_ONLY=$guard" \
     -e "FELIC_HOST_NETNS=$hostns" -e "FELIC_PROBE_UID=$uid" -e "FELIC_PROBE_GID=$gid" \
-    "${mounts[@]}" "$image_id" | tee "$result"
+    "${mounts[@]}" "$image_id" 2>"$stderr" | tee "$result"; then
+    pipe_rc=("${PIPESTATUS[@]}")
+  else
+    pipe_rc=("${PIPESTATUS[@]}")
+  fi
+  printf 'docker_run=%s\ntee=%s\n' "${pipe_rc[0]}" "${pipe_rc[1]}" > "$rcfile"
+  if [[ "$guard" == true ]]; then
+    # Guard does not mount a key directory or call a provider. Diagnostic only.
+    printf 'Guard %s Docker exit=%s; stderr tail:\n' "$provider" "${pipe_rc[0]}"
+    tail -n 40 "$stderr"
+  fi
+  [[ "${pipe_rc[0]}" == 0 && "${pipe_rc[1]}" == 0 ]] || die "Guard/probe command failed for $provider; safe diagnostic exit file: $rcfile"
 }
 check_guard(){
   python3 -I - "$1" "$2" <<'PY'
@@ -147,8 +164,9 @@ except Exception:raise SystemExit('BLOCKED: namespace guard result could not be 
 PY
 }
 check_image(){
-  [[ -f "$app/image-id.txt" && -O "$app/image-id.txt" && ! -L "$app/image-id.txt" ]] || die 'Missing prepared image identity.'
-  image_id=$(cat "$app/image-id.txt")
+  local id_file="${1:-$app/image-id.txt}"
+  [[ -f "$id_file" && -O "$id_file" && ! -L "$id_file" && "$(realpath "$id_file")" == "$id_file" ]] || die 'Missing prepared image identity.'
+  image_id=$(cat "$id_file")
   [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ && "$("${d[@]}" image inspect -f '{{.Id}} {{index .Config.Labels "com.felic.phase"}}' "$image_id")" == "$image_id phase5b2b" ]] || die 'Image identity mismatch.'
 }
 case "${1:-}" in
@@ -172,6 +190,7 @@ case "${1:-}" in
     "${d[@]}" build --pull=false --label com.felic.phase=phase5b2b -t "$image_tag" "$ctx"
     "${d[@]}" image inspect -f '{{.Id}}' "$image_tag" > "$app/image-id.txt"
     check_image
+    printf '%s\n' "$image_id" > "$report/tested-image-id.txt"
     new_network
     for p in openai gemini; do
       run_one "$p" true "$report/guard-$p.json"
@@ -180,15 +199,53 @@ case "${1:-}" in
     # EXIT hook writes readiness marker only after cleanup and unchanged baseline.
     prepared=1
     ;;
+  --recover-guard-r1)
+    [[ $# == 3 && "$3" == --approve-isolated-netadmin-init ]] || die 'Usage: --recover-guard-r1 run.XXXXXXXX --approve-isolated-netadmin-init'
+    prior="$2"
+    preflight
+    python3 -I "$root/metadata/scripts/validate_recovery.py" "$app" "$prior"
+    check_image
+    initial_image_id="$image_id"
+    [[ "$("${d[@]}" image inspect -f '{{.Id}}' "$image_tag")" == "$initial_image_id" ]] || die 'Original image tag/ID mismatch.'
+    if "${d[@]}" image inspect "$recovery_tag" >/dev/null 2>&1; then die 'Recovery image tag exists; review, do not rerun.'; fi
+    sha256sum -c CHECKPOINT_SHA256SUMS.txt >/dev/null || die 'Repository checksum mismatch.'
+    # One bounded diagnostic recovery. Prior image, image-id.txt, report and
+    # data retained. No credentials, provider calls, attempt files or paid calls.
+    new_dir "$app/recovery-r1"
+    begin_report
+    printf '%s\n' "$prior" > "$report/original-report-basename.txt"
+    printf '%s\n' "$initial_image_id" > "$report/original-image-id.txt"
+    ctx=$(mktemp -d "$app/recovery-r1/build.XXXXXXXX")
+    mkdir "$ctx/connectivity" "$ctx/metadata"
+    cp -- connectivity/*.mjs "$ctx/connectivity/"
+    cp -- metadata/*.mjs metadata/entrypoint.sh "$ctx/metadata/"
+    cp -- Dockerfile.phase5b2b "$ctx/Dockerfile"
+    "${d[@]}" build --pull=false --label com.felic.phase=phase5b2b -t "$recovery_tag" "$ctx"
+    "${d[@]}" image inspect -f '{{.Id}}' "$recovery_tag" > "$report/tested-image-id.txt"
+    check_image "$report/tested-image-id.txt"
+    [[ "$image_id" != "$initial_image_id" ]] || die 'Recovery diagnostic image was not distinct.'
+    new_network
+    for p in openai gemini; do
+      run_one "$p" true "$report/guard-$p.json"
+      check_guard "$report/guard-$p.json" "$p"
+    done
+    # Marker written only after both guards, cleanup and unchanged baseline.
+    prepared=1
+    ;;
   --probe)
     [[ $# == 3 && ( "$2" == openai || "$2" == gemini ) && "$3" == --confirm-metadata-only-no-charge ]] || die 'Explicit separate metadata/account billing confirmation required: --probe openai|gemini --confirm-metadata-only-no-charge'
     p="$2"; preflight; assert_dir "$app"; assert_dir "$app/reports"; assert_dir "$app/provider-secrets"; assert_dir "$app/provider-secrets/$p"
-    check_image
+    check_image "$app/guard-image-id.txt"
     [[ -f "$app/guard-report-path.txt" && ! -L "$app/guard-report-path.txt" && -O "$app/guard-report-path.txt" ]] || die 'No guard acceptance marker.'
     old_report=$(cat "$app/guard-report-path.txt")
     [[ "$old_report" == "$app/reports/run."* && "$(realpath "$old_report")" == "$old_report" ]] || die 'Invalid guard report path.'
     assert_dir "$old_report"; check_guard "$old_report/guard-$p.json" "$p"
-    [[ -f "$app/guard-image-id.txt" && ! -L "$app/guard-image-id.txt" && -O "$app/guard-image-id.txt" && "$(cat "$app/guard-image-id.txt")" == "$image_id" ]] || die "Guard image identity mismatch."
+    if [[ -f "$old_report/tested-image-id.txt" && ! -L "$old_report/tested-image-id.txt" && -O "$old_report/tested-image-id.txt" ]]; then
+      [[ "$(cat "$old_report/tested-image-id.txt")" == "$image_id" ]] || die "Guard image identity mismatch."
+    else
+      # Compatibility for previously accepted initial release only.
+      [[ -f "$app/image-id.txt" && ! -L "$app/image-id.txt" && -O "$app/image-id.txt" && "$(cat "$app/image-id.txt")" == "$image_id" ]] || die "Original guard image identity mismatch."
+    fi
     key="$app/provider-secrets/$p/$p.key"
     [[ -f "$key" && ! -L "$key" && -O "$key" && "$(stat -c %h "$key")" == 1 && "$(stat -c %a "$key")" =~ ^(400|600)$ ]] || die 'Local key file absent or permissions invalid; never paste key into chat.'
     # Persistent one-attempt gate, even on timeout/uncertain result. No rerun.
@@ -205,5 +262,5 @@ try:
 except Exception:raise SystemExit('BLOCKED: metadata result incomplete; do not retry blindly')
 PY
     probed="$p";;
-  *) die 'Usage: --preflight | --prepare-and-verify --approve-isolated-netadmin-init | --probe provider --confirm-metadata-only-no-charge';;
+  *) die 'Usage: --preflight | --prepare-and-verify --approve-isolated-netadmin-init | --recover-guard-r1 run.XXXXXXXX --approve-isolated-netadmin-init | --probe provider --confirm-metadata-only-no-charge';;
 esac

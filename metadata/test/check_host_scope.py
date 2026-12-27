@@ -21,5 +21,12 @@ assert 'iptables -w 5 -A OUTPUT -p tcp -d "$ip" --dport 443' in e
 assert 'iptables -w 5 -A INPUT -p tcp -s "$ip" --sport 443' in e
 assert '--bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs' in e
 assert 'FELIC_GUARD_ONLY' in e and 'guard-only.mjs' in e
-assert 'COPY metadata/*.mjs' in d and 'ENTRYPOINT ["/app/metadata/entrypoint.sh"]' in d
-print('Static one-shot scope/namespace bootstrap checks PASS (not actual Docker/firewall validation).')
+assert 'COPY --chmod=644 metadata/*.mjs' in d and 'COPY --chmod=644 connectivity/*.mjs' in d and 'COPY --chmod=755 metadata/entrypoint.sh' in d and 'ENTRYPOINT ["/app/metadata/entrypoint.sh"]' in d
+assert '--recover-guard-r1' in s and 'validate_recovery.py' in s
+assert 'new_dir "$app/recovery-r1"' in s and 'guarded-r1' in s
+assert '2>"$stderr" | tee "$result"' in s and 'PIPESTATUS' in s
+assert 'original-image-id.txt' in s and 'tested-image-id.txt' in s
+assert 'GUARD_STEP:' in e and 'default_deny_policies' in e
+assert 'chmod 755 /app /app/connectivity /app/metadata' in d
+assert 'setpriv --reuid=1000 --regid=1000 --clear-groups' in d
+print('Static one-shot/recovery scope/namespace bootstrap and image source-mode checks PASS (not actual Docker/firewall validation).')
