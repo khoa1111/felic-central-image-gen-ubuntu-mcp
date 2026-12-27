@@ -12,5 +12,7 @@ docker compose version
 for n in felic-gemini-phase3-mock felic-openai-phase3-mock felic-ai-worker-phase3-mock; do
   if docker container inspect "$n" >/dev/null 2>&1; then echo "BLOCKED: existing $n"; exit 1; fi
 done
-if docker network inspect felic-ai-production-phase3-mock_net >/dev/null 2>&1; then echo 'BLOCKED: existing mock network'; exit 1; fi
+for network in felic-ai-production-phase3-mock_net felic-ai-production-phase3-mock_ingress; do
+  if docker network inspect "$network" >/dev/null 2>&1; then echo "BLOCKED: existing $network"; exit 1; fi
+done
 printf 'Read-only preflight PASS. No changes applied.\n'

@@ -8,7 +8,7 @@ die(){ printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
 [[ "$(id -u)" != 0 ]] || die 'Run as your normal Ubuntu user, not root.'
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 root="$PWD"
-for c in docker python3 openssl findmnt ss realpath df install awk grep sort cmp; do
+for c in docker python3 openssl findmnt ss realpath df install awk grep sort sed cmp; do
   command -v "$c" >/dev/null || die "Missing $c; no automatic installation."
 done
 # Use the local daemon only, irrespective of the current Docker context.
@@ -27,6 +27,8 @@ refs="$nas_parent/phase3-mock-references"
 envfile="$app/mock.env"
 project=felic-ai-production-phase3-mock
 names=(felic-gemini-phase3-mock felic-openai-phase3-mock felic-ai-worker-phase3-mock)
+source "$root/runtime/scripts/mock_network.sh"
+require_safe_docker
 for mount in /SSD-02 /mnt/disk1; do
   [[ "$(findmnt -n -o TARGET --mountpoint "$mount")" == "$mount" ]] || die "Expected mounted filesystem $mount."
   [[ "$(df -Pk "$mount" | awk 'NR==2 {print $4}')" -ge 1048576 ]] || die "Less than 1 GiB free at $mount."
@@ -50,7 +52,9 @@ done
 for n in "${names[@]}"; do
   if "${d[@]}" container inspect "$n" >/dev/null 2>&1; then die "Container already exists: $n."; fi
 done
-if "${d[@]}" network inspect "${project}_net" >/dev/null 2>&1; then die 'Mock network already exists.'; fi
+for net in "${project}_net" "${project}_ingress"; do
+  if "${d[@]}" network inspect "$net" >/dev/null 2>&1; then die "Mock network already exists: $net"; fi
+done
 [[ -z "$("${d[@]}" ps -aq --filter "label=com.docker.compose.project=$project")" ]] || die 'Compose project already exists.'
 printf 'Read-only preflight PASS (host, mounts, ports, Docker identities).\n'
 # Record only IDs, names, state and start time; never dump Docker Env.
@@ -122,15 +126,7 @@ finish(){
 trap finish EXIT
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --build
-[[ "$("${d[@]}" network inspect -f '{{.Internal}}' "${project}_net")" == true ]] || die 'Expected internal network.'
-for n in "${names[@]}"; do
-  [[ "$("${d[@]}" inspect -f '{{.State.Running}}' "$n")" == true ]] || die "$n not running."
-  [[ "$("${d[@]}" inspect -f '{{len .NetworkSettings.Networks}}' "$n")" == 1 ]] || die "$n has unexpected network count."
-done
-for entry in 'felic-gemini-phase3-mock:18781' 'felic-openai-phase3-mock:18782'; do
-  n=${entry%:*}; p=${entry#*:}
-  [[ "$("${d[@]}" port "$n" 8080/tcp)" == "127.0.0.1:$p" ]] || die "Unexpected published port for $n."
-done
+verify_mock_network
 "${compose[@]}" ps
 python3 "$root/runtime/scripts/acceptance_mock.py" "$envfile" | tee "$app/acceptance.txt"
 printf 'Phase 4 mock deployment checks PASS. No Cloudflare routes or paid provider calls.\n'

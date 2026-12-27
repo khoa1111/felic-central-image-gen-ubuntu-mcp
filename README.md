@@ -1,10 +1,10 @@
 # Felic Central Image Gen — Ubuntu MCP
 
-**Phase 4 mock deployment prepared (27 Dec 2026 ICT). Ubuntu execution pending; no paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+**Phase 4 mock network repair (27 Dec 2026 ICT). Initial Ubuntu creation reported successful until gateway port check; repair/acceptance pending. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
 ## Run offline tests
 
-Node.js 24 and ImageMagick `montage` (DejaVu Sans font for contact sheets) are needed. Run `npm test`. No npm packages or provider credentials required. The tests use a synthetic 2x2 PNG, not generated 4K images. Docker Compose is prepared but has not run on Ubuntu.
+Node.js 24 and ImageMagick `montage` (DejaVu Sans font for contact sheets) are needed. Run `npm test`. No npm packages or provider credentials required. The tests use a synthetic 2x2 PNG, not generated 4K images. The initial Ubuntu deployment reported no published gateway port; the dedicated ingress network repair is prepared but has not yet passed actual Ubuntu acceptance.
 
 ## Layout
 
@@ -27,7 +27,7 @@ Node.js 24 and ImageMagick `montage` (DejaVu Sans font for contact sheets) are n
 
 ## Ubuntu mock deployment
 
-On the audited Ubuntu host only, with a clean checkout and existing GitHub authorization, run `bash runtime/scripts/deploy_mock.sh --deploy` as the normal user. See [Phase 4 deployment and scoped rollback](docs/PHASE4_DEPLOYMENT.md). The installer generates mock credentials locally and checks existing container baseline, OAuth, batch and direct NAS storage. Actual Ubuntu execution remains pending.
+For the partially deployed stack after the missing published-port error, update the checkout and run `bash runtime/scripts/resume_mock.sh` as the same normal user. Do not re-run the one-time installer. For a fresh host only, use `bash runtime/scripts/deploy_mock.sh --deploy`. See [Phase 4 deployment and scoped rollback](docs/PHASE4_DEPLOYMENT.md). The installer generates mock credentials locally and checks existing container baseline, OAuth, batch and direct NAS storage. Actual Ubuntu gateway repair and full acceptance remain pending.
 
 ## Deployment gates
 
