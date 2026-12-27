@@ -1,16 +1,16 @@
 # Felic Central Image Gen — Ubuntu MCP
 
-**Phase 5B.1 isolated staging installer prepared and locally tested (27 Dec 2026 ICT); Ubuntu host deployment/acceptance pending. Phase 4 mock acceptance PASS based on host operator terminal report. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+**Phase 5B.1 isolated Ubuntu staging acceptance PASS (27 Dec 2026 ICT) based on host operator terminal report. Phase 4 mock acceptance retained. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
-## Phase 5B.1 — isolated Ubuntu staging (host acceptance pending)
+## Phase 5B.1 — isolated Ubuntu staging (host acceptance PASS)
 
-See [Phase 5B.1 deployment and recovery acceptance](docs/PHASE5B1_DEPLOYMENT.md). On the audited Ubuntu host, use the existing repository checkout:
+See [Phase 5B.1 host acceptance](docs/PHASE5B1_ACCEPTANCE.md) and [deployment and recovery procedure](docs/PHASE5B1_DEPLOYMENT.md). The following one-time installer was used successfully on the audited Ubuntu host; **do not rerun it on the accepted stack**:
 
 ```bash
 cd ~/felic-central-image-gen-ubuntu-mcp && git pull --ff-only && bash production/scripts/deploy_staging.sh --deploy
 ```
 
-The approved one-time installer automatically preflights before changes, creates a separate offline Compose project on localhost 18881/18882 and new data/reference/output paths, then tests direct-to-disk persistence and staging-only worker restart. No real credentials or paid calls; Phase 4 and existing applications are untouched. Do not blindly rerun after a partial install. The exact acceptance harness passed in local Node processes, not Docker/NAS. Host operator report remains required.
+The approved one-time installer automatically preflights before changes, creates a separate offline Compose project on localhost 18881/18882 and new data/reference/output paths, then tests direct-to-disk persistence and staging-only worker restart. No real credentials or paid calls; Phase 4 and existing applications are untouched. Do not blindly rerun after a partial install. The exact acceptance harness passed in local Node processes and host operator output shows Docker/NAS and controlled worker restart acceptance PASS. Keep this staging stack intact. [Phase 5B.2 design plan](docs/PHASE5B2_PLAN.md) requires separate approval.
 
 ## Phase 5A — production-shaped staging code
 

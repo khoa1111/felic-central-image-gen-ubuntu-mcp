@@ -1,8 +1,8 @@
 # Phase 5B.1 — approved isolated Ubuntu staging (zero paid API calls)
 
-**27 Dec 2026 ICT — installer prepared; Ubuntu deployment and host acceptance still pending.** Phase 4 was accepted on the host and must remain intact. Phase 5A runtime stays code-locked to offline fixtures and uses the existing `production/` contract. No real provider credentials, live transport, Cloudflare/tunnel changes or ChatGPT connector cutover are authorized.
+**27 Dec 2026 ICT — Ubuntu deployment and host acceptance PASS per [operator terminal evidence](PHASE5B1_ACCEPTANCE.md). Do not rerun the installer on this accepted host.** Phase 4 was accepted on the host and must remain intact. Phase 5A runtime stays code-locked to offline fixtures and uses the existing `production/` contract. No real provider credentials, live transport, Cloudflare/tunnel changes or ChatGPT connector cutover are authorized.
 
-## Execute once on the audited Ubuntu host
+## Historical one-time execution procedure (do not rerun on accepted host)
 
 As the normal user on `felicstudio`, using the existing clean private GitHub checkout:
 
@@ -44,7 +44,7 @@ The restart test deliberately simulates a claimed job row after the staging work
 ## Local development verification
 
 - `npm run test:all`: 30/30 passing (15 original mock, 15 Phase 5A).
-- `python3 production/scripts/test_acceptance_local.py`: the exact host acceptance program and deterministic recovery seeder passed using three local Node processes, a worker graceful stop/start, and temporary filesystem. No Docker/NAS daemon or actual Ubuntu host used in this test. Real Docker build, host port isolation, disk mounts and preservation of actual existing service baseline are only verified by running the installer on the host.
+- `python3 production/scripts/test_acceptance_local.py`: the exact host acceptance program and deterministic recovery seeder passed using three local Node processes, a worker graceful stop/start, and temporary filesystem. No Docker/NAS daemon or actual Ubuntu host used in this test. Real Docker build, host port isolation, disk mounts and preservation of actual existing service baseline are verified by the subsequent operator-reported host acceptance (see linked report).
 - Phase 4 root Compose, Dockerfile and runtime are byte-for-byte unchanged.
 
 ## Safe terminal report
@@ -65,4 +65,4 @@ This targets only the new staging Compose project and preserves bind-mounted sta
 
 ## Next gates
 
-Phase 5B.1 approval does not authorize live keys, provider traffic or paid tests. Only after host acceptance and separate review/approval proceed to the Phase 5B.2 design for scoped egress and secrets, entitlement/pricing and a controlled live release. A first paid native-resolution smoke test and cutover each require separate approval.
+Phase 5B.1 approval does not authorize live keys, provider traffic or paid tests. Host acceptance is complete. Only after separate review/approval proceed to the [Phase 5B.2 design](PHASE5B2_PLAN.md) for scoped egress and secrets, entitlement/pricing and a controlled live release. A first paid native-resolution smoke test and cutover each require separate approval.

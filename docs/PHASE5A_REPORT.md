@@ -46,7 +46,7 @@ Run `npm test` (accepted mock), `npm run test:phase5a` (production-shaped fixtur
 
 ## Required Phase 5B gates (not authorized by Phase 5A)
 
-**Follow-up:** Phase 5B.1 offline deployment has since been approved and the isolated installer prepared; see [Phase 5B.1 deployment](PHASE5B1_DEPLOYMENT.md). Actual host acceptance and subsequent gates remain pending.
+**Follow-up:** Phase 5B.1 offline deployment has since been approved and the isolated installer prepared; see [Phase 5B.1 deployment](PHASE5B1_DEPLOYMENT.md). Phase 5B.1 later passed host acceptance; see [host report](PHASE5B1_ACCEPTANCE.md). Subsequent gates remain pending.
 
 1. Read-only live preflight with `bash production/scripts/preflight.sh`, verify new ports/mounts, Docker resource capacity and unchanged Phase 4, Redis/PostgreSQL/Cloudflared/app baseline. Provision new paths/secrets only when approved; no shared existing databases/networks or service restarts. Deploy offline staging separately and verify NAS plus restart/persistence and team SMB access. 
 2. Review a dedicated real egress service for the worker, enforce exact provider destinations/methods, TLS and no redirects. No unrestricted proxy or host firewall changes. Add live-secret management using fresh scoped keys only on Ubuntu; never put keys in GitHub/chat/terminal reports, gateway or fixture environment. Worker stays private; keys are not needed now.
