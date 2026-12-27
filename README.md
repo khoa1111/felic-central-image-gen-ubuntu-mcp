@@ -1,6 +1,12 @@
 # Felic Central Image Gen — Ubuntu MCP
 
-**Phase 4 Ubuntu mock acceptance PASS (27 Dec 2026 ICT), based on host operator terminal report. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+**Phase 5A offline production-staging code prepared and tested (27 Dec 2026 ICT). Phase 4 Ubuntu mock acceptance PASS based on host operator terminal report. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+
+## Phase 5A — production-shaped staging (not deployed)
+
+See [Phase 5A implementation and acceptance gates](docs/PHASE5A_REPORT.md). A separate `production/` runtime and `compose.phase5a.yaml` implement provider wire protocols (binary OpenAI edit references, Gemini Files API), local snapshots, immutable reservations, admission/dispatch guardrails and metadata-only MCP tools. The server is hard-locked to fixture dispatch; no environment variable can activate paid or real HTTPS operations. Do not deploy or attach provider credentials yet. Root `compose.yaml` and Phase 4 runtime remain unchanged.
+
+Run `npm run test:all` for both the 15 original mock and 15 new staging integration tests.
 
 ## Run offline tests
 
@@ -31,4 +37,4 @@ For the partially deployed stack after the missing published-port error, update 
 
 ## Deployment gates
 
-DO NOT expose or enable paid operations. The worker only supports mock mode and has no real provider transport. Do not run upstream Wrangler deployment files. Read `docs/PHASE3_REPORT.md` before testing on Ubuntu; real provider transport, production provider budgets, full-resolution NAS/SMB checks, cutover and production acceptance remain pending. Existing Redis/PostgreSQL/Cloudflared and Felic Flow MCP are untouched.
+DO NOT expose or enable paid operations. The accepted Phase 4 worker remains mock-only. Phase 5A provider serializers are exercised with offline fixtures; its actual live HTTPS dispatch is code-locked. Do not run upstream Wrangler deployment files. Read `docs/PHASE3_REPORT.md` before testing on Ubuntu; real provider transport, production provider budgets, full-resolution NAS/SMB checks, cutover and production acceptance remain pending. Existing Redis/PostgreSQL/Cloudflared and Felic Flow MCP are untouched.

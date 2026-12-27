@@ -1,0 +1,20 @@
+{
+  "version": "phase5a-fixture-reservations-v1",
+  "approved_for_live": false,
+  "providers": {
+    "gemini": {
+      "daily_max_jobs": 20,
+      "daily_max_reservation_usd": 2,
+      "min_job_reservation_usd": 0.005,
+      "max_job_reservation_usd": 1,
+      "max_batch_jobs": 20
+    },
+    "openai": {
+      "daily_max_jobs": 100,
+      "daily_max_reservation_usd": 20,
+      "min_job_reservation_usd": 0.005,
+      "max_job_reservation_usd": 2,
+      "max_batch_jobs": 50
+    }
+  }
+}

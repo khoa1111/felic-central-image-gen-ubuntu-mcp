@@ -1,0 +1,88 @@
+# NOT DEPLOYED. Phase 5A staging template; live server/ports/mounts must be checked before deployment.
+name: felic-ai-phase5a-staging
+x-common: &common
+  build: {context: ., dockerfile: Dockerfile.phase5a}
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  user: "${FELIC_PHASE5A_UID:?verify staging UID}:${FELIC_PHASE5A_GID:?verify staging GID}"
+  stop_grace_period: 45s
+  networks: [stage_private]
+  environment: &env
+    FELIC_MODE: production-staging
+    FELIC_PAID_ENABLED: "false"
+    FELIC_LIVE_NETWORK: "false"
+services:
+  gemini:
+    <<: *common
+    container_name: felic-gemini-phase5a-staging
+    networks: [stage_ingress, stage_private]
+    environment: {<<: *env, ROLE: gemini}
+    ports: ["127.0.0.1:18881:8080"]
+    mem_limit: 1g
+    cpus: 1.0
+  openai:
+    <<: *common
+    container_name: felic-openai-phase5a-staging
+    networks: [stage_ingress, stage_private]
+    environment: {<<: *env, ROLE: openai}
+    ports: ["127.0.0.1:18882:8080"]
+    mem_limit: 1g
+    cpus: 1.0
+  worker:
+    <<: *common
+    container_name: felic-ai-worker-phase5a-staging
+    command: ["flock","-n","/data/worker.lock","node","production/server.mjs"]
+    environment:
+      <<: *env
+      ROLE: worker
+      GEMINI_ORIGIN: "http://127.0.0.1:18881"
+      OPENAI_ORIGIN: "http://127.0.0.1:18882"
+      GEMINI_STAGING_SIGNING_SECRET: "${GEMINI_STAGING_SIGNING_SECRET:?fresh staging secret required}"
+      OPENAI_STAGING_SIGNING_SECRET: "${OPENAI_STAGING_SIGNING_SECRET:?fresh staging secret required}"
+      GEMINI_STAGING_OWNER_CODE: "${GEMINI_STAGING_OWNER_CODE:?fresh staging code required}"
+      OPENAI_STAGING_OWNER_CODE: "${OPENAI_STAGING_OWNER_CODE:?fresh staging code required}"
+      FELIC_PHASE5A_REGISTRY_FILE: /config/projects.json
+      FELIC_PHASE5A_POLICY_FILE: /config/policy.json
+      FELIC_REFERENCES_ROOT: /references
+      FELIC_HOST_OUTPUT_ROOT: "${FELIC_PHASE5A_OUTPUT:?dedicated staging output required}"
+    volumes:
+      - type: bind
+        source: "${FELIC_PHASE5A_DATA:?dedicated staging data required}"
+        target: /data
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE5A_OUTPUT:?dedicated staging output required}"
+        target: /outputs
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE5A_REFERENCES:?dedicated staging references required}"
+        target: /references
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE5A_REGISTRY:?staging registry file required}"
+        target: /config/projects.json
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE5A_POLICY:?unapproved staging policy required}"
+        target: /config/policy.json
+        read_only: true
+        bind: {create_host_path: false}
+    mem_limit: 2g
+    cpus: 2.0
+networks:
+  stage_private:
+    name: felic-ai-phase5a-staging_net
+    driver: bridge
+    internal: true
+  stage_ingress:
+    name: felic-ai-phase5a-staging_ingress
+    driver: bridge
+    internal: false
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+      com.docker.network.bridge.gateway_mode_ipv4: "nat"

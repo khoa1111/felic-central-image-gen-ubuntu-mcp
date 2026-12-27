@@ -1,0 +1,7 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY runtime/ ./runtime/
+COPY production/*.mjs ./production/
+RUN apt-get update && apt-get install -y --no-install-recommends imagemagick fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && command -v flock && command -v montage
+USER node
+CMD ["node","production/server.mjs"]

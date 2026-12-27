@@ -1,3 +1,7 @@
 .env
 *.sqlite*
 node_modules/
+.env.*
+!.env.example
+!.env.phase5a.example
+*.env

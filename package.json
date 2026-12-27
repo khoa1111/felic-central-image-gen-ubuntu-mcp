@@ -1,1 +1,1 @@
-{"name":"felic-ai-production-phase3-mock","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test runtime/test/*.test.mjs"}}
+{"name":"felic-ai-production-phase3-mock","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test runtime/test/*.test.mjs","test:phase5a":"node --test production/test/*.test.mjs","test:all":"npm test && npm run test:phase5a"}}
