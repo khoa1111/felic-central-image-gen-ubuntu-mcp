@@ -2,6 +2,10 @@
 
 **Phase 5B.2B guard-only metadata preparation acceptance PASS (27 Dec 2026 ICT) based on the host operator terminal screenshot. Phase 4 and Phase 5B.1 acceptance retained. No provider API calls or credentials mounted in guard tests. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
+## Phase 5B.2B owner-local handoff + Phase 5C offline budget preview
+
+See [new checkpoint and one-command owner handoff](docs/PHASE5C_OFFLINE_PREVIEW.md). Local-only masked fresh-key provisioning and optional guarded, one-attempt metadata verification are implemented; no real metadata probe attempted here. Shared provider budget now integrated into a distinct offline queue preview, 73 local automated tests PASS and 4/4 Ubuntu isolated Docker build-time tests PASS. Not an always-on deployment; no paid transport or Cloudflare cutover.
+
 ## Phase 5B.2B — guard-only acceptance PASS
 
 See [host guard acceptance](docs/PHASE5B2B_GUARD_ACCEPTANCE.md) and [next metadata/credential approval plan](docs/PHASE5B2B_METADATA_NEXT.md). R1 recovery passed on the actual Ubuntu host. Do not rerun preparation or recovery on accepted state. Actual provider credentials/metadata calls and paid generation remain gated.

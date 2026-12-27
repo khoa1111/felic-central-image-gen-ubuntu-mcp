@@ -1,0 +1,6 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY --chmod=755 . /app/
+USER node
+RUN ["node", "--test", "phase5c/test/combined.test.mjs"]
+CMD ["node", "--test", "phase5c/test/combined.test.mjs"]
