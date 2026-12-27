@@ -1,0 +1,30 @@
+{
+  "provenance": "Directly observed in Cloudflare Queue Settings, Bindings, and unchanged consumer form",
+  "queue_name": "felic-openai-mcp-personal-jobs",
+  "queue_id": "09d30945fc064e9aaad340142edd3a23",
+  "created_on": "2026-12-26",
+  "status": "Active",
+  "producers": [
+    {
+      "type": "Worker",
+      "worker": "felic-openai-mcp-personal",
+      "binding": "JOBS"
+    },
+    {
+      "type": "HTTP",
+      "name": "HTTP Push",
+      "note": "Dashboard lists HTTP Push as a producer; no push invoked"
+    }
+  ],
+  "consumer": {
+    "worker": "felic-openai-mcp-personal",
+    "batch_size": 1,
+    "batch_timeout_seconds": 1,
+    "max_retries": 0,
+    "retry_delay_seconds": 0,
+    "max_consumer_concurrency": "auto (blank field)",
+    "dead_letter_queue": null
+  },
+  "delivery_delay_seconds": 0,
+  "message_retention_seconds": 86400
+}

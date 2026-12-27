@@ -1,0 +1,73 @@
+name: felic-ai-production-phase3-mock
+x-common: &common
+  build: .
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  user: "${FELIC_UID:-1000}:${FELIC_GID:-1000}"
+  networks: [ai_private]
+  environment: &env
+    FELIC_MODE: mock
+    FELIC_PAID_ENABLED: "false"
+  stop_grace_period: 45s
+services:
+  gemini:
+    <<: *common
+    container_name: felic-gemini-phase3-mock
+    environment:
+      <<: *env
+      ROLE: gemini
+    ports: ["127.0.0.1:18781:8080"]
+    mem_limit: 1g
+    cpus: 1.0
+  openai:
+    <<: *common
+    container_name: felic-openai-phase3-mock
+    environment:
+      <<: *env
+      ROLE: openai
+    ports: ["127.0.0.1:18782:8080"]
+    mem_limit: 1g
+    cpus: 1.0
+  worker:
+    <<: *common
+    container_name: felic-ai-worker-phase3-mock
+    command: ["flock","-n","/data/worker.lock","node","runtime/server.mjs"]
+    environment:
+      <<: *env
+      ROLE: worker
+      GEMINI_ORIGIN: "http://127.0.0.1:18781"
+      OPENAI_ORIGIN: "http://127.0.0.1:18782"
+      GEMINI_MOCK_SIGNING_SECRET: "${GEMINI_MOCK_SIGNING_SECRET:?use new development-only secret}"
+      OPENAI_MOCK_SIGNING_SECRET: "${OPENAI_MOCK_SIGNING_SECRET:?use new development-only secret}"
+      GEMINI_MOCK_OWNER_CODE: "${GEMINI_MOCK_OWNER_CODE:?use new development-only owner code}"
+      OPENAI_MOCK_OWNER_CODE: "${OPENAI_MOCK_OWNER_CODE:?use new development-only owner code}"
+      FELIC_REFERENCES_ROOT: /references
+      FELIC_PROJECT_REGISTRY: /config/projects.json
+      FELIC_HOST_OUTPUT_ROOT: "${FELIC_PHASE3_OUTPUT:?isolated mock output folder required}"
+    volumes:
+      - type: bind
+        source: "${FELIC_PHASE3_DATA:?isolated mock data folder required}"
+        target: /data
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE3_OUTPUT:?isolated mock output folder required}"
+        target: /outputs
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE3_REFERENCES:?isolated read-only reference root required}"
+        target: /references
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${FELIC_PHASE3_REGISTRY:?admin-prepared registry file required}"
+        target: /config/projects.json
+        read_only: true
+        bind: {create_host_path: false}
+    mem_limit: 2g
+    cpus: 2.0
+networks:
+  ai_private:
+    name: felic-ai-production-phase3-mock_net
+    internal: true

@@ -1,0 +1,26 @@
+{
+  "provenance": "Directly observed in Cloudflare R2 bucket Overview and Settings",
+  "bucket_name": "felic-openai-mcp-personal-images",
+  "binding": "IMAGES",
+  "created_on": "2026-12-26",
+  "location": "Asia-Pacific (APAC)",
+  "default_storage_class": "Standard",
+  "public_access": "Disabled",
+  "custom_domains": [],
+  "public_development_url": "Disabled",
+  "cors_policy": null,
+  "lifecycle_rules": [
+    {
+      "name": "Default Multipart Abort Rule",
+      "prefix": null,
+      "status": "Enabled",
+      "action": "Abort incomplete multipart uploads after 7 days"
+    }
+  ],
+  "bucket_lock_rules": [],
+  "data_access_logs": "Disabled",
+  "local_uploads": "Disabled",
+  "basin_catalog": "Disabled",
+  "event_notifications": "Dashboard indicates Workers Paid plan required",
+  "on_demand_migration": "Not enabled (Enable control displayed)"
+}

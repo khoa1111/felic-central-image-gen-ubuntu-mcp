@@ -1,0 +1,7 @@
+.env
+.env.*
+.git
+upstream/
+runtime/test/
+runtime/scripts/
+docs/

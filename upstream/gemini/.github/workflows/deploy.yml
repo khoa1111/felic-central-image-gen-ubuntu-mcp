@@ -1,0 +1,49 @@
+name: Deploy Felic Gemini MCP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'worker.mjs'
+      - 'schema.sql'
+      - 'wrangler.toml'
+      - 'package.json'
+      - 'scripts/provision.mjs'
+      - '.github/workflows/deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: felic-gemini-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true' || github.event.head_commit.message == 'Deploy initial Felic Gemini MCP' || github.event.head_commit.message == 'Deploy Felic Gemini MCP v0.2' || github.event.head_commit.message == 'Deploy Felic Gemini MCP v0.3' || github.event.head_commit.message == 'Deploy Felic Gemini MCP v0.3.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run local mock tests
+        run: npm test
+      - name: Install Wrangler
+        run: npm install --no-audit --no-fund
+      - name: Provision and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+          OWNER_ACCESS_CODE: ${{ secrets.OWNER_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          node -e 'for(const k of ["CLOUDFLARE_API_TOKEN","CLOUDFLARE_ACCOUNT_ID","GEMINI_API_KEY","SIGNING_SECRET","OWNER_ACCESS_CODE"]) if(!process.env[k]) throw Error("Missing repository secret: "+k); for(const k of ["SIGNING_SECRET","OWNER_ACCESS_CODE"]) if(process.env[k].length<32) throw Error(k+" must have at least 32 characters");'
+          node scripts/provision.mjs
+          npx wrangler d1 execute felic-gemini-mcp --remote --file=schema.sql --config wrangler.generated.toml
+          npx wrangler deploy --config wrangler.generated.toml
+          umask 077
+          secrets_file="$(mktemp --suffix=.json)"
+          trap 'rm -f "$secrets_file"' EXIT
+          node -e 'const fs=require("node:fs");fs.writeFileSync(process.argv[1],JSON.stringify(Object.fromEntries(["GEMINI_API_KEY","SIGNING_SECRET","OWNER_ACCESS_CODE"].map(k=>[k,process.env[k]]))))' "$secrets_file"
+          npx wrangler secret bulk "$secrets_file" --config wrangler.generated.toml

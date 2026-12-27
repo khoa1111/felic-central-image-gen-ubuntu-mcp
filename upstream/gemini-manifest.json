@@ -1,0 +1,51 @@
+{
+  "repo": "khoa1111/felic-gemini-mcp",
+  "commit": "9d06aee3312fc6df5d4aa9718142147c872263de",
+  "kind": "tracked source snapshot, not full git history or cloud state",
+  "files": [
+    {
+      "path": ".github/workflows/deploy.yml",
+      "blob_sha": "a659a939273265da4076ebc15a57dff37fe45390"
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "blob_sha": "da8003c4c58cb972d0f1210f96d83c676abfe583"
+    },
+    {
+      "path": ".gitignore",
+      "blob_sha": "c675dca7e572ef546dc0449a58ebf2d8e43e87d2"
+    },
+    {
+      "path": "GITHUB_SETUP.md",
+      "blob_sha": "51ffe75c527d26efd1e5b8e866ce758dd8a1c020"
+    },
+    {
+      "path": "README.md",
+      "blob_sha": "fcfa0a55178e59e3526f26dbed9926dac95caa3a"
+    },
+    {
+      "path": "package.json",
+      "blob_sha": "a73b364f0b9bb4ca38c8ed73af22e488a9e37657"
+    },
+    {
+      "path": "schema.sql",
+      "blob_sha": "b636aa662cab61e051d9672fe960ab9188a01962"
+    },
+    {
+      "path": "scripts/provision.mjs",
+      "blob_sha": "6fe964791a21f58ec8561bdaef18ebd72ff7da26"
+    },
+    {
+      "path": "worker.mjs",
+      "blob_sha": "b69a9430cdc39a5386a586f9d20194df88a296d2"
+    },
+    {
+      "path": "worker.test.mjs",
+      "blob_sha": "5e91e0cdd95a6009b65ef6c7d3ed6b46b6b033e0"
+    },
+    {
+      "path": "wrangler.toml",
+      "blob_sha": "dc6eed550cab2e0963b60cbe108d9a5a6ec6e424"
+    }
+  ]
+}

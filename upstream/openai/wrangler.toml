@@ -1,0 +1,45 @@
+# RECONSTRUCTED from Cloudflare Dashboard production settings (2026-12-27 ICT).
+# NOT the original Wrangler file. For reference only; do not deploy.
+name = "felic-openai-mcp-personal"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+compatibility_flags = []
+workers_dev = true
+no_bundle = true
+
+[vars]
+FELIC_PROFILE = "personal"
+FELIC_PAID_ENABLED = "true"
+FELIC_MAX_DAILY_JOBS = "100"
+FELIC_MAX_DAILY_RESERVATION_USD = "20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "felic-openai-mcp-personal"
+database_id = "7f9feac6-42ef-469e-b615-c759c5f1c0e3"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "felic-openai-mcp-personal-images"
+
+[[queues.producers]]
+binding = "JOBS"
+queue = "felic-openai-mcp-personal-jobs"
+
+[[queues.consumers]]
+queue = "felic-openai-mcp-personal-jobs"
+max_batch_size = 1
+max_batch_timeout = 1
+max_retries = 0
+retry_delay = 0
+# max_concurrency intentionally omitted: dashboard shows auto.
+# dead_letter_queue intentionally omitted: no selected queue.
+
+[observability]
+enabled = false
+
+# Queue retention/delivery delay and R2 lifecycle are resource-level
+# settings recorded in queue.json and r2.json, not guessed Wrangler keys.
+# Secret values are deliberately absent. See env.example for names.
+# Placement is Default, cache Disabled, no cron or email triggers.
+# no_bundle is a reconstruction choice for the recovered compiled artifact.
