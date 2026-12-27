@@ -1,0 +1,7 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends iptables util-linux && rm -rf /var/lib/apt/lists/* && mkdir -p /run/felic-fw /run/felic-pin /run/felic-provider-secrets-placeholder
+COPY connectivity/*.mjs ./connectivity/
+COPY metadata/*.mjs ./metadata/
+COPY metadata/entrypoint.sh ./metadata/entrypoint.sh
+ENTRYPOINT ["/app/metadata/entrypoint.sh"]

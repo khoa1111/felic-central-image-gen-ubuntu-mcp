@@ -2,6 +2,10 @@
 
 **Phase 5B.1 isolated Ubuntu staging acceptance PASS (27 Dec 2026 ICT) based on host operator terminal report. Phase 4 mock acceptance retained. No paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
+## Phase 5B.2B — guarded one-shot metadata release (host acceptance pending)
+
+See [Phase 5B.2B report and owner-only procedure](docs/PHASE5B2B_REPORT.md). The new implementation prepares one temporary metadata probe per provider with own bridge/network namespace, pinned public IPv4 TCP/443 rule and capability drop before any key file read. No host port, no images, no credentials in this checkpoint. 55 automated tests pass. Felic Server MCP can read actual host status, but its configured broker does not permit Docker build/create/run or writes into production paths; actual host guard check pending. The new container-scoped NET_ADMIN bootstrap requires explicit owner approval before execution; metadata credential handoff and calls remain gated.
+
 ## Phase 5B.2A — secure connectivity offline checkpoint
 
 See [Phase 5B.2A implementation and test report](docs/PHASE5B2A_REPORT.md). New `connectivity/` preview: exact read-only catalog allowlist, isolated diagnostic admission and dispatcher, file-only credential management design, sanitized metadata limits, offline combined-budget prototype. Live metadata/secret loading and paid dispatch stay code-locked; no actual Ubuntu deployment. Run `node --test connectivity/test/*.test.mjs` (16 new tests). Static preview `compose.phase5b2a.yaml` is **not approved for deployment**. Phase 5B.2B requires separate approval.
