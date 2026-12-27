@@ -2,6 +2,10 @@
 
 **Phase 5B.2B guard-only metadata preparation acceptance PASS (27 Dec 2026 ICT) based on the host operator terminal screenshot. Phase 4 and Phase 5B.1 acceptance retained. No provider API calls or credentials mounted in guard tests. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
+## Phase 5D — explicit one-shot paid canary ready for owner-local execution
+
+[Canary instructions and acceptance criteria](docs/PHASE5D_CANARY.md): approved local reservation USD 1.25, one NB3 4096x4096 and one OpenAI Flare 3840x2160 High, no refs/uploads/retry. 88 automated tests PASS, 7/7 actual Ubuntu image build-time tests PASS. Separate namespace guard, immutable one-shot scope, durable attempt and direct NAS checksum/full decode. **Real canary not executed**; owner command required. No production cutover.
+
 ## Phase 5B.2B real metadata PASS + Phase 5C HTTP preview
 
 [Real metadata acceptance](docs/PHASE5B2B_METADATA_ACCEPTANCE.md): both owner-local authenticated catalog probes PASS, five expected model IDs present, zero generation/upload calls. [Phase 5C HTTP preview](docs/PHASE5C_HTTP_PREVIEW.md): public rate forecast, one shared ledger/worker, loopback-only OAuth gateways, concurrent-write fix, actual process restart and quarantine snapshot. 79 automated tests PASS, 30 repeated queue runs PASS, 10/10 Ubuntu R2 Docker build tests PASS. No production live transport or cutover.
