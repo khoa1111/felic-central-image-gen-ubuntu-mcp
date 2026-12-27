@@ -2,6 +2,10 @@
 
 **Phase 5B.2B guard-only metadata preparation acceptance PASS (27 Dec 2026 ICT) based on the host operator terminal screenshot. Phase 4 and Phase 5B.1 acceptance retained. No provider API calls or credentials mounted in guard tests. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
+## Phase 6A — common dispatch candidate (build PASS; live locked)
+
+[Dispatch candidate and three-original host gate](docs/PHASE6A_DISPATCH_CANDIDATE.md): exact new central Flow job verified completed directly (native 3061 × 1312, 3,265,698 bytes). New independent common ledger, metadata-only handoff + RO original reader, pinned API request shape for dynamic prompts, no retry and live compile-time gate. 17/17 local Node regression tests, 13/13 actual Ubuntu broker build tests PASS. Owner-local read-only gate pending to independently verify central Flow NAS copy plus prior native Gemini/OpenAI outputs. No deployment, new generation, keys, or cutover.
+
 ## Phase 5F.5 — isolated live Flow bridge canary (prepared)
 
 [Actual OAuth acceptance + one-shot live Flow bridge](docs/PHASE5F5_FLOW_LIVE_CANARY.md): owner screenshot Phase 5F.4 PASS, real OAuth approval and refresh, Unix socket, no browser, zero generation. New bounded one-ticket canary, fixed 76-character Flow request ID, temporary private Unix socket, network-none worker, read-only source mount, exclusive NAS output and durable one-job ledger. 12 Node + 3 Python tests PASS. Actual live image pending owner-local run; no production dispatcher or cutover.

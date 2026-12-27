@@ -1,0 +1,7 @@
+# Build-only integration tests, no host mounts, no network or real keys.
+FROM felic-ai-phase5a-staging-worker:latest
+WORKDIR /phase6a-verify
+COPY --chmod=755 . /phase6a-verify/
+USER node
+RUN ["node","--test","phase6a/test/dispatch.test.mjs","phase5f/test/flow.test.mjs"]
+CMD ["node","--test","phase6a/test/dispatch.test.mjs","phase5f/test/flow.test.mjs"]
