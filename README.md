@@ -1,6 +1,6 @@
 # Felic Central Image Gen — Ubuntu MCP
 
-**Phase 3 development checkpoint (27 Dec 2026 ICT). Mock only, no paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
+**Phase 4 mock deployment prepared (27 Dec 2026 ICT). Ubuntu execution pending; no paid provider traffic. Not a production release.** A shared Ubuntu-hosted image generation system for Felic Studio, with distinct Gemini and OpenAI MCP gateways, common worker/runtime, isolated SQLite ledgers, project-based local output, and batch orchestration.
 
 ## Run offline tests
 
@@ -24,6 +24,10 @@ Node.js 24 and ImageMagick `montage` (DejaVu Sans font for contact sheets) are n
 3. `estimate_batch_cost` (immutable provider-specific quote, up to 50 entries subject to configured mock limits).
 4. Confirm the quote, `generate_batch` with stable batch_request_id. Atomic submission of all jobs or none.
 5. `get_batch_status`, `get_batch_manifest`, `create_contact_sheet` on demand. Metadata only; no image byte return by default. Original files remain in project/provider/batch/request directories.
+
+## Ubuntu mock deployment
+
+On the audited Ubuntu host only, with a clean checkout and existing GitHub authorization, run `bash runtime/scripts/deploy_mock.sh --deploy` as the normal user. See [Phase 4 deployment and scoped rollback](docs/PHASE4_DEPLOYMENT.md). The installer generates mock credentials locally and checks existing container baseline, OAuth, batch and direct NAS storage. Actual Ubuntu execution remains pending.
 
 ## Deployment gates
 
